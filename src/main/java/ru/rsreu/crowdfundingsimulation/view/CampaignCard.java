@@ -9,10 +9,12 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
-import ru.rsreu.crowdfundingsimulation.model.Campaign;
 
-public class CampaignCard extends VBox{
-    private final Campaign campaign;
+public class CampaignCard extends VBox {
+    private final String name;
+    private double funds = 0.0;
+    private double target;
+    private double marketingBudget;
     private final Label nameLabel;
     private final Label fundsLabel;
     private final Label targetLabel;
@@ -20,14 +22,14 @@ public class CampaignCard extends VBox{
     private final ProgressBar progressBar;
     private final Label positiveChangeLabel;
     private final Label negativeChangeLabel;
-    private double previousFunds;
     private final ContextMenu contextMenu;
     private final CampaignUpdateHandler updateHandler;
 
-    public CampaignCard(Campaign campaign, CampaignUpdateHandler updateHandler) {
-        this.campaign = campaign;
+    public CampaignCard(String name, double target, double marketingBudget, CampaignUpdateHandler updateHandler) {
+        this.name = name;
+        this.target = target;
+        this.marketingBudget = marketingBudget;
         this.updateHandler = updateHandler;
-        this.previousFunds = campaign.getFunds();
 
         this.setStyle("-fx-background-color: #ffffff; -fx-border-color: #dee2e6; -fx-border-radius: 8; -fx-padding: 15;");
         this.setSpacing(8);
@@ -35,54 +37,87 @@ public class CampaignCard extends VBox{
         this.setMinWidth(250);
         this.setMaxWidth(250);
 
-        nameLabel = new Label(campaign.getName());
-        nameLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 16; -fx-text-fill: #2c3e50;");
+        this.nameLabel = new Label(this.name);
+        this.nameLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 16; -fx-text-fill: #2c3e50;");
 
-        fundsLabel = new Label();
-        fundsLabel.setStyle("-fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #2c3e50;");
+        this.fundsLabel = new Label();
+        this.fundsLabel.setStyle("-fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #2c3e50;");
 
         HBox changesContainer = new HBox(10);
         changesContainer.setAlignment(Pos.CENTER);
         changesContainer.setPrefWidth(Double.MAX_VALUE);
 
-        negativeChangeLabel = new Label();
-        negativeChangeLabel.setStyle("-fx-text-fill: #e74c3c; -fx-font-weight: bold; -fx-font-size: 12;");
-        negativeChangeLabel.setVisible(false);
-        negativeChangeLabel.setMinWidth(80);
-        negativeChangeLabel.setAlignment(Pos.CENTER_LEFT);
+        this.negativeChangeLabel = new Label();
+        this.negativeChangeLabel.setStyle("-fx-text-fill: #e74c3c; -fx-font-weight: bold; -fx-font-size: 12;");
+        this.negativeChangeLabel.setVisible(false);
+        this.negativeChangeLabel.setMinWidth(80);
+        this.negativeChangeLabel.setAlignment(Pos.CENTER_LEFT);
 
-        positiveChangeLabel = new Label();
-        positiveChangeLabel.setStyle("-fx-text-fill: #27ae60; -fx-font-weight: bold; -fx-font-size: 12;");
-        positiveChangeLabel.setVisible(false);
-        positiveChangeLabel.setMinWidth(80);
-        positiveChangeLabel.setAlignment(Pos.CENTER_RIGHT);
+        this.positiveChangeLabel = new Label();
+        this.positiveChangeLabel.setStyle("-fx-text-fill: #27ae60; -fx-font-weight: bold; -fx-font-size: 12;");
+        this.positiveChangeLabel.setVisible(false);
+        this.positiveChangeLabel.setMinWidth(80);
+        this.positiveChangeLabel.setAlignment(Pos.CENTER_RIGHT);
 
-        HBox.setHgrow(negativeChangeLabel, Priority.ALWAYS);
-        HBox.setHgrow(positiveChangeLabel, Priority.ALWAYS);
+        HBox.setHgrow(this.negativeChangeLabel, Priority.ALWAYS);
+        HBox.setHgrow(this.positiveChangeLabel, Priority.ALWAYS);
 
-        changesContainer.getChildren().addAll(negativeChangeLabel, positiveChangeLabel);
+        changesContainer.getChildren().addAll(this.negativeChangeLabel, this.positiveChangeLabel);
 
-        targetLabel = new Label();
-        targetLabel.setStyle("-fx-font-size: 14; -fx-text-fill: #7f8c8d;");
+        this.targetLabel = new Label();
+        this.targetLabel.setStyle("-fx-font-size: 14; -fx-text-fill: #7f8c8d;");
 
-        budgetLabel = new Label();
-        budgetLabel.setStyle("-fx-font-size: 14; -fx-text-fill: #7f8c8d;");
+        this.budgetLabel = new Label();
+        this.budgetLabel.setStyle("-fx-font-size: 14; -fx-text-fill: #7f8c8d;");
 
-        progressBar = new ProgressBar();
-        progressBar.setPrefWidth(Double.MAX_VALUE);
-        progressBar.setPrefHeight(12);
-        progressBar.setStyle("-fx-accent: #3498db;");
+        this.progressBar = new ProgressBar();
+        this.progressBar.setPrefWidth(Double.MAX_VALUE);
+        this.progressBar.setPrefHeight(12);
+        this.progressBar.setStyle("-fx-accent: #3498db;");
 
-        this.getChildren().addAll(nameLabel, fundsLabel, changesContainer, targetLabel, budgetLabel, progressBar);
+        this.getChildren().addAll(this.nameLabel, this.fundsLabel, changesContainer,
+                this.targetLabel, this.budgetLabel, this.progressBar);
 
-        contextMenu = createContextMenu();
+        this.contextMenu = createContextMenu();
 
         this.setOnContextMenuRequested(event -> {
-            contextMenu.show(this, event.getScreenX(), event.getScreenY());
+            this.contextMenu.show(this, event.getScreenX(), event.getScreenY());
             event.consume();
         });
 
         updateData();
+    }
+
+    public String getName() {
+        return this.name;
+    }
+
+    public double getFunds() {
+        return this.funds;
+    }
+
+    public double getTarget() {
+        return this.target;
+    }
+
+    public double getMarketingBudget() {
+        return this.marketingBudget;
+    }
+
+    public void setTarget(double target) {
+        this.target = target;
+    }
+
+    public void setMarketingBudget(double marketingBudget) {
+        this.marketingBudget = marketingBudget;
+    }
+
+    public void addFunds(double amount) {
+        this.funds += amount;
+    }
+
+    public void returnFunds(double amount) {
+        this.funds -= amount;
     }
 
     private ContextMenu createContextMenu() {
@@ -98,12 +133,12 @@ public class CampaignCard extends VBox{
     private void showEditDialog() {
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.setTitle("Edit company");
-        dialog.setHeaderText("Changing company data: " + campaign.getName());
+        dialog.setHeaderText("Changing company data: " + this.name);
 
-        TextField targetField = new TextField(String.valueOf(campaign.getTarget()));
+        TextField targetField = new TextField(String.valueOf(this.target));
         targetField.setPromptText("Target amount");
 
-        TextField budgetField = new TextField(String.valueOf(campaign.getMarketingBudget()));
+        TextField budgetField = new TextField(String.valueOf(this.marketingBudget));
         budgetField.setPromptText("Marketing budget");
 
         GridPane grid = new GridPane();
@@ -127,8 +162,8 @@ public class CampaignCard extends VBox{
                     double newBudget = Double.parseDouble(budgetField.getText());
 
                     if (newTarget > 0 && newBudget >= 0) {
-                        if (updateHandler != null) {
-                            updateHandler.onCampaignUpdate(campaign.getName(), newTarget, newBudget);
+                        if (this.updateHandler != null) {
+                            this.updateHandler.onCampaignUpdate(this.name, newTarget, newBudget);
                         }
                         return ButtonType.OK;
                     } else {
@@ -153,50 +188,46 @@ public class CampaignCard extends VBox{
     }
 
     public void updateData() {
-        double currentFunds = campaign.getFunds();
+        this.fundsLabel.setText(String.format("%.2f₽", this.funds));
+        this.targetLabel.setText(String.format("Target: %.2f₽", this.target));
+        this.budgetLabel.setText(String.format("Budget: %.2f₽", this.marketingBudget));
 
-        fundsLabel.setText(String.format("%.2f₽", currentFunds));
-        targetLabel.setText(String.format("Target: %.2f₽", campaign.getTarget()));
-        budgetLabel.setText(String.format("Budget: %.2f₽", campaign.getMarketingBudget()));
-
-        double progress = campaign.getTarget() > 0 ? currentFunds / campaign.getTarget() : 0;
-        progressBar.setProgress(progress);
+        double progress = this.target > 0 ? this.funds / this.target : 0;
+        this.progressBar.setProgress(progress);
 
         if (progress >= 1.0) {
-            progressBar.setStyle("-fx-accent: #27ae60;");
-            nameLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 16; -fx-text-fill: #27ae60;");
-            nameLabel.setText(campaign.getName() + " ✓");
+            this.progressBar.setStyle("-fx-accent: #27ae60;");
+            this.nameLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 16; -fx-text-fill: #27ae60;");
+            this.nameLabel.setText(this.name + " ✓");
         } else if (progress >= 0.7) {
-            progressBar.setStyle("-fx-accent: #f39c12;");
-            nameLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 16; -fx-text-fill: #2c3e50;");
-            nameLabel.setText(campaign.getName());
+            this.progressBar.setStyle("-fx-accent: #f39c12;");
+            this.nameLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 16; -fx-text-fill: #2c3e50;");
+            this.nameLabel.setText(this.name);
         } else {
-            progressBar.setStyle("-fx-accent: #3498db;");
-            nameLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 16; -fx-text-fill: #2c3e50;");
-            nameLabel.setText(campaign.getName());
+            this.progressBar.setStyle("-fx-accent: #3498db;");
+            this.nameLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 16; -fx-text-fill: #2c3e50;");
+            this.nameLabel.setText(this.name);
         }
-
-        previousFunds = currentFunds;
     }
 
     public void highlightPositive(double amount) {
-        positiveChangeLabel.setText(String.format("+%.2f₽", amount));
-        positiveChangeLabel.setVisible(true);
+        this.positiveChangeLabel.setText(String.format("+%.2f₽", amount));
+        this.positiveChangeLabel.setVisible(true);
 
         PauseTransition pause = new PauseTransition(Duration.seconds(1.5));
         pause.setOnFinished(e -> {
-            positiveChangeLabel.setVisible(false);
+            this.positiveChangeLabel.setVisible(false);
         });
         pause.play();
     }
 
     public void highlightNegative(double amount) {
-        negativeChangeLabel.setText(String.format("-%.2f₽", amount));
-        negativeChangeLabel.setVisible(true);
+        this.negativeChangeLabel.setText(String.format("-%.2f₽", amount));
+        this.negativeChangeLabel.setVisible(true);
 
         PauseTransition pause = new PauseTransition(Duration.seconds(1.5));
         pause.setOnFinished(e -> {
-            negativeChangeLabel.setVisible(false);
+            this.negativeChangeLabel.setVisible(false);
         });
         pause.play();
     }

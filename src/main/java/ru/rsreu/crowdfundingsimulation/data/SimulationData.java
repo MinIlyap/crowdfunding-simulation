@@ -19,18 +19,18 @@ public class SimulationData implements Serializable {
         this.campaigns = new ArrayList<>();
     }
 
-    public double getPoolFunds() { return poolFunds; }
+    public double getPoolFunds() { return this.poolFunds; }
     public void setPoolFunds(double poolFunds) { this.poolFunds = poolFunds; }
 
-    public double getPoolInterest() { return poolInterest; }
+    public double getPoolInterest() { return this.poolInterest; }
     public void setPoolInterest(double poolInterest) { this.poolInterest = poolInterest; }
 
-    public int getCurrentDay() { return currentDay; }
+    public int getCurrentDay() { return this.currentDay; }
     public void setCurrentDay(int currentDay) { this.currentDay = currentDay; }
 
-    public SimulationStatus getSimulationStatus() { return simulationStatus; }
+    public SimulationStatus getSimulationStatus() { return this.simulationStatus; }
     public void setSimulationStatus(SimulationStatus simulationStatus) { this.simulationStatus = simulationStatus; }
 
-    public List<CampaignData> getCampaigns() { return campaigns; }
+    public List<CampaignData> getCampaigns() { return this.campaigns; }
     public void setCampaigns(List<CampaignData> campaigns) { this.campaigns = campaigns; }
 }

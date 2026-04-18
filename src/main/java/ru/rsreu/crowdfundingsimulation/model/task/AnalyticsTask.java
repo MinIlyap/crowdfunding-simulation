@@ -1,8 +1,12 @@
-package ru.rsreu.crowdfundingsimulation.model;
+package ru.rsreu.crowdfundingsimulation.model.task;
 
 import com.prutzkow.projectlogger.ProjectLogger;
 import com.prutzkow.resourcer.ProjectResourcer;
 import com.prutzkow.resourcer.Resourcer;
+import ru.rsreu.crowdfundingsimulation.model.Campaign;
+import ru.rsreu.crowdfundingsimulation.model.CrowdfundingModel;
+import ru.rsreu.crowdfundingsimulation.model.InvestmentPool;
+import ru.rsreu.crowdfundingsimulation.model.SimulationStatus;
 
 import java.util.List;
 import java.util.logging.Logger;

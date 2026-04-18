@@ -24,7 +24,10 @@ public class ClientRunner extends Application {
         controller.createCampaign("EcoProject", 80_000, 15_000);
         controller.createCampaign("FoodInnovation", 30_000, 8_000);
 
-        primaryStage.setOnCloseRequest(e -> view.stopUpdates());
+        primaryStage.setOnCloseRequest(e -> {
+            view.stopUpdates();
+            controller.stopSimulation();
+        });
     }
 
     public static void main(String[] args) {

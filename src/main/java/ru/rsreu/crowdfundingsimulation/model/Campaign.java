@@ -23,7 +23,7 @@ public class Campaign {
     }
 
     public CampaignData toData() {
-        return new CampaignData(name, getTarget(), getFunds(), getMarketingBudget());
+        return new CampaignData(this.name, getTarget(), getFunds(), getMarketingBudget());
     }
 
     public void addFunds(double amount) {
@@ -43,16 +43,25 @@ public class Campaign {
         return this.funds >= this.target;
     }
 
+    public String getName() {
+        return this.name;
+    }
 
-    public String getName() { return name; }
-
-    public double getTarget() { return this.target; }
+    public double getTarget() {
+        return this.target;
+    }
     public void setTarget(double target) {
         this.target = target;
     }
 
-    public double getFunds() { return this.funds; }
+    public double getFunds() {
+        return this.funds;
+    }
 
-    public double getMarketingBudget() { return this.marketingBudget; }
-    public void setMarketingBudget(double budget) { this.marketingBudget = budget; }
+    public double getMarketingBudget() {
+        return this.marketingBudget;
+    }
+    public void setMarketingBudget(double budget) {
+        this.marketingBudget = budget;
+    }
 }

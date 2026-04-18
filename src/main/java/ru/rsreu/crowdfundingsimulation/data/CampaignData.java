@@ -17,11 +17,11 @@ public class CampaignData implements Serializable {
         this.marketingBudget = marketingBudget;
     }
 
-    public String getName() { return name; }
+    public String getName() { return this.name; }
 
-    public double getTarget() { return target; }
+    public double getTarget() { return this.target; }
 
-    public double getFunds() { return funds; }
+    public double getFunds() { return this.funds; }
 
-    public double getMarketingBudget() { return marketingBudget; }
+    public double getMarketingBudget() { return this.marketingBudget; }
 }

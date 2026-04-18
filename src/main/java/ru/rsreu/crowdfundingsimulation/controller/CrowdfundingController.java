@@ -4,6 +4,10 @@ import com.prutzkow.projectlogger.ProjectLogger;
 import com.prutzkow.resourcer.ProjectResourcer;
 import com.prutzkow.resourcer.Resourcer;
 import ru.rsreu.crowdfundingsimulation.data.SimulationData;
+import ru.rsreu.crowdfundingsimulation.listener.CampaignChangeListener;
+import ru.rsreu.crowdfundingsimulation.listener.FundsChangeListener;
+import ru.rsreu.crowdfundingsimulation.listener.PoolChangeListener;
+import ru.rsreu.crowdfundingsimulation.listener.SimulationChangeListener;
 import ru.rsreu.crowdfundingsimulation.model.CrowdfundingModel;
 import ru.rsreu.crowdfundingsimulation.model.SimulationStatus;
 
@@ -27,16 +31,6 @@ public class CrowdfundingController {
                 name, marketingBudget));
     }
 
-    public void startSimulation() {
-        this.model.startSimulation();
-        this.logger.info(CrowdfundingController.RESOURCER.getString("simulation.started"));
-    }
-
-    public void stopSimulation() {
-        this.model.setSimulationStatus(SimulationStatus.STOPPED);
-        this.model.stopSimulation();
-    }
-
     public void updateCampaign(String name, double newTarget, double newBudget) {
         this.model.updateCampaignMarketing(name, newBudget);
         this.model.updateCampaignTarget(name, newTarget);
@@ -52,7 +46,7 @@ public class CrowdfundingController {
                 oos.writeObject(data);
             }
         } catch (IOException e) {
-            logger.log(Level.WARNING, "Error saving simulation", e);
+            this.logger.log(Level.WARNING, "Error saving simulation", e);
             throw new RuntimeException("Failed to save simulation: " + e.getMessage());
         }
     }
@@ -63,26 +57,55 @@ public class CrowdfundingController {
             try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(file))) {
                 data = (SimulationData) ois.readObject();
             }
-            model.loadSimulationData(data);
+            this.model.loadSimulationData(data);
         } catch (IOException | ClassNotFoundException e) {
-            logger.log(Level.WARNING, "Error loading simulation", e);
+            this.logger.log(Level.WARNING, "Error loading simulation", e);
             throw new RuntimeException("Failed to load simulation: " + e.getMessage());
         }
     }
 
-    public void updateMarketing(String name, double newBudget) {
-        this.model.updateCampaignMarketing(name, newBudget);
-        this.logger.info(String.format(CrowdfundingController.RESOURCER.getString("campaign.marketing_updated"),
-                name, newBudget));
+    public void startSimulation() {
+        this.model.startSimulation();
     }
 
-    public void triggerEvent(double deltaInterest) {
-        this.model.getPool().updateInterest(deltaInterest);
-        this.logger.info(String.format(CrowdfundingController.RESOURCER.getString("event.interest_changed"),
-                deltaInterest));
+    public void stopSimulation() {
+        this.model.setSimulationStatus(SimulationStatus.STOPPED);
+        this.model.stopSimulation();
     }
 
-    public CrowdfundingModel getModel() {
-        return model;
+    public void addFundsChangeListener(FundsChangeListener listener) {
+        this.model.addFundsChangeListener(listener);
+    }
+
+    public void removeFundsChangeListener(FundsChangeListener listener) {
+        this.model.removeFundsChangeListener(listener);
+    }
+
+    public void addPoolChangeListener(PoolChangeListener listener) {
+        this.model.addPoolChangeListener(listener);
+    }
+
+    public void removePoolChangeListener(PoolChangeListener listener) {
+        this.model.removePoolChangeListener(listener);
+    }
+
+    public void addSimulationChangeListener(SimulationChangeListener listener) {
+        this.model.addSimulationChangeListener(listener);
+    }
+
+    public void removeSimulationChangeListener(SimulationChangeListener listener) {
+        this.model.removeSimulationChangeListener(listener);
+    }
+
+    public void addCampaignChangeListener(CampaignChangeListener listener) {
+        this.model.addCampaignChangeListener(listener);
+    }
+
+    public void removeCampaignChangeListener(CampaignChangeListener listener) {
+        this.model.removeCampaignChangeListener(listener);
+    }
+
+    public void notifyInitialState() {
+        this.model.notifyCurrentState();
     }
 }
