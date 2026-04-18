@@ -4,6 +4,7 @@ import com.prutzkow.projectlogger.ProjectLogger;
 import com.prutzkow.resourcer.ProjectResourcer;
 import com.prutzkow.resourcer.Resourcer;
 import ru.rsreu.crowdfundingsimulation.model.CrowdfundingModel;
+import ru.rsreu.crowdfundingsimulation.model.SimulationStatus;
 
 import java.util.logging.Logger;
 
@@ -29,13 +30,12 @@ public class CrowdfundingController {
     }
 
     public void stopSimulation() {
-        this.model.forceSetSimulationStatus(CrowdfundingModel.SimulationStatus.STOPPED);
+        this.model.setSimulationStatus(SimulationStatus.STOPPED);
         this.model.stopSimulation();
     }
 
     public void updateCampaign(String name, double newTarget, double newBudget) {
         this.model.updateCampaignMarketing(name, newBudget);
-
         this.model.updateCampaignTarget(name, newTarget);
 
         this.logger.info(String.format("Компания %s обновлена: цель=%.2f, бюджет=%.2f",

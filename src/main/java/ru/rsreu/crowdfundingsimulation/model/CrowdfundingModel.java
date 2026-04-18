@@ -3,8 +3,6 @@ package ru.rsreu.crowdfundingsimulation.model;
 import com.prutzkow.projectlogger.ProjectLogger;
 import com.prutzkow.resourcer.ProjectResourcer;
 import com.prutzkow.resourcer.Resourcer;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import ru.rsreu.crowdfundingsimulation.listener.FundsChangeListener;
 
 import java.util.ArrayList;
@@ -18,8 +16,7 @@ public class CrowdfundingModel {
     private static final Resourcer RESOURCER = ProjectResourcer.getInstance();
 
     private final List<FundsChangeListener> fundsListeners = new ArrayList<>();
-
-    private final ObservableList<Campaign> campaigns = FXCollections.observableArrayList();
+    private final List<Campaign> campaigns = new ArrayList<>();
     private final InvestmentPool pool;
     private volatile boolean running = false;
     private int currentDay = 0;
@@ -28,39 +25,6 @@ public class CrowdfundingModel {
     private final Logger logger = ProjectLogger.logger;
 
     private volatile SimulationStatus simulationStatus = SimulationStatus.STOPPED;
-
-    public enum SimulationStatus {
-        RUNNING("Запущена"),
-        STOPPED("Остановлена"),
-        COMPLETED_SUCCESS("Завершена (все кампании успешны)"),
-        COMPLETED_TIME("Завершена (достигнут лимит дней)"),
-        COMPLETED_NO_FUNDS("Завершена (средства пула исчерпаны)");
-
-        private final String description;
-
-        SimulationStatus(String description) {
-            this.description = description;
-        }
-
-        public String getDescription() {
-            return description;
-        }
-    }
-
-    public SimulationStatus getSimulationStatus() {
-        return simulationStatus;
-    }
-
-    public void setSimulationStatus(SimulationStatus status) {
-        if (this.simulationStatus == SimulationStatus.STOPPED && status != SimulationStatus.STOPPED) {
-            return;
-        }
-        this.simulationStatus = status;
-    }
-
-    public void forceSetSimulationStatus(SimulationStatus status) {
-        this.simulationStatus = status;
-    }
 
     public CrowdfundingModel(double initialFunds, double initialInterest, int simulationDays) {
         this.pool = new InvestmentPool(initialFunds, initialInterest);
@@ -76,6 +40,15 @@ public class CrowdfundingModel {
         for (Campaign camp : this.campaigns) {
             if (camp.getName().equals(name)) {
                 camp.setTarget(newTarget);
+                break;
+            }
+        }
+    }
+
+    public synchronized void updateCampaignMarketing(String name, double newBudget) {
+        for (Campaign camp : this.campaigns) {
+            if (camp.getName().equals(name)) {
+                camp.setMarketingBudget(newBudget);
                 break;
             }
         }
@@ -99,6 +72,17 @@ public class CrowdfundingModel {
         for (FundsChangeListener listener : fundsListeners) {
             listener.onFundsReturned(campaignName, amount);
         }
+    }
+
+    public SimulationStatus getSimulationStatus() {
+        return this.simulationStatus;
+    }
+
+    public void setSimulationStatus(SimulationStatus status) {
+        if (this.simulationStatus == SimulationStatus.STOPPED && status != SimulationStatus.STOPPED) {
+            return;
+        }
+        this.simulationStatus = status;
     }
 
     public void startSimulation() {
@@ -131,22 +115,9 @@ public class CrowdfundingModel {
 
     public void incrementDay() {
         this.currentDay++;
-        if (this.currentDay >= this.simulationDays) {
-            this.logger.info(CrowdfundingModel.RESOURCER.getString("simulation.stopped.by.time"));
-            stopSimulation();
-        }
     }
 
-    public synchronized void updateCampaignMarketing(String name, double newBudget) {
-        for (Campaign camp : this.campaigns) {
-            if (camp.getName().equals(name)) {
-                camp.setMarketingBudget(newBudget);
-                break;
-            }
-        }
-    }
-
-    public ObservableList<Campaign> getCampaigns() {
+    public List<Campaign> getCampaigns() {
         return this.campaigns;
     }
 

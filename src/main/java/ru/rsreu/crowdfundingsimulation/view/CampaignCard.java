@@ -6,11 +6,12 @@ import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 import ru.rsreu.crowdfundingsimulation.model.Campaign;
 
-public class CampaignCard extends VBox {
+public class CampaignCard extends VBox{
     private final Campaign campaign;
     private final Label nameLabel;
     private final Label fundsLabel;
@@ -21,11 +22,7 @@ public class CampaignCard extends VBox {
     private final Label negativeChangeLabel;
     private double previousFunds;
     private final ContextMenu contextMenu;
-    private CampaignUpdateHandler updateHandler;
-
-    public interface CampaignUpdateHandler {
-        void onCampaignUpdate(String campaignName, double newTarget, double newBudget);
-    }
+    private final CampaignUpdateHandler updateHandler;
 
     public CampaignCard(Campaign campaign, CampaignUpdateHandler updateHandler) {
         this.campaign = campaign;
@@ -43,7 +40,6 @@ public class CampaignCard extends VBox {
 
         fundsLabel = new Label();
         fundsLabel.setStyle("-fx-font-size: 16; -fx-font-weight: bold; -fx-text-fill: #2c3e50;");
-        fundsLabel.setAlignment(Pos.CENTER);
 
         HBox changesContainer = new HBox(10);
         changesContainer.setAlignment(Pos.CENTER);
@@ -61,16 +57,16 @@ public class CampaignCard extends VBox {
         positiveChangeLabel.setMinWidth(80);
         positiveChangeLabel.setAlignment(Pos.CENTER_RIGHT);
 
-        HBox.setHgrow(negativeChangeLabel, javafx.scene.layout.Priority.ALWAYS);
-        HBox.setHgrow(positiveChangeLabel, javafx.scene.layout.Priority.ALWAYS);
+        HBox.setHgrow(negativeChangeLabel, Priority.ALWAYS);
+        HBox.setHgrow(positiveChangeLabel, Priority.ALWAYS);
 
         changesContainer.getChildren().addAll(negativeChangeLabel, positiveChangeLabel);
 
         targetLabel = new Label();
-        targetLabel.setStyle("-fx-font-size: 12; -fx-text-fill: #7f8c8d;");
+        targetLabel.setStyle("-fx-font-size: 14; -fx-text-fill: #7f8c8d;");
 
         budgetLabel = new Label();
-        budgetLabel.setStyle("-fx-font-size: 12; -fx-text-fill: #7f8c8d;");
+        budgetLabel.setStyle("-fx-font-size: 14; -fx-text-fill: #7f8c8d;");
 
         progressBar = new ProgressBar();
         progressBar.setPrefWidth(Double.MAX_VALUE);
@@ -121,6 +117,7 @@ public class CampaignCard extends VBox {
         grid.add(budgetField, 1, 1);
 
         dialog.getDialogPane().setContent(grid);
+
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
         dialog.setResultConverter(buttonType -> {

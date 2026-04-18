@@ -12,6 +12,7 @@ public class ClientRunner extends Application {
     public void start(Stage primaryStage) {
         CrowdfundingModel model = new CrowdfundingModel(100000, 0.5, 15);
         CrowdfundingController controller = new CrowdfundingController(model);
+
         CrowdfundingView view = new CrowdfundingView(controller);
 
         Scene scene = new Scene(view, 1400, 800);

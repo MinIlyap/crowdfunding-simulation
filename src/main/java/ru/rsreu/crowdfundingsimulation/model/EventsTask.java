@@ -35,11 +35,8 @@ public class EventsTask implements Runnable {
             if (this.model.getCurrentDay() >= this.model.getSimulationDays()) {
                 this.logger.info(RESOURCER.getString("simulation.stopped.by.time"));
 
-                if (this.model instanceof CrowdfundingModel) {
-                    ((CrowdfundingModel) this.model).setSimulationStatus(
-                            CrowdfundingModel.SimulationStatus.COMPLETED_TIME
-                    );
-                }
+                this.model.setSimulationStatus(SimulationStatus.COMPLETED_TIME);
+
                 this.model.stopSimulation();
                 break;
             }

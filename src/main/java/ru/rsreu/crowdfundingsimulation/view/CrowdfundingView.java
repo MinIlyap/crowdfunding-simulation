@@ -12,8 +12,8 @@ import javafx.util.Duration;
 import ru.rsreu.crowdfundingsimulation.controller.CrowdfundingController;
 import ru.rsreu.crowdfundingsimulation.listener.FundsChangeListener;
 import ru.rsreu.crowdfundingsimulation.model.Campaign;
-import ru.rsreu.crowdfundingsimulation.model.CrowdfundingModel;
 import ru.rsreu.crowdfundingsimulation.model.InvestmentPool;
+import ru.rsreu.crowdfundingsimulation.model.SimulationStatus;
 
 import java.util.HashMap;
 import java.util.List;
@@ -22,12 +22,12 @@ import java.util.Map;
 public class CrowdfundingView extends BorderPane implements FundsChangeListener {
     private final CrowdfundingController controller;
     private final Map<String, CampaignCard> campaignCards = new HashMap<>();
-    private  FlowPane campaignsContainer;
-    private  Label poolFundsLabel;
-    private  Label interestLabel;
-    private  Label dayLabel;
-    private  Label activeCampaignsLabel;
-    private  Label simulationStatusLabel;
+    private FlowPane campaignsContainer;
+    private Label poolFundsLabel;
+    private Label interestLabel;
+    private Label dayLabel;
+    private Label activeCampaignsLabel;
+    private Label simulationStatusLabel;
     private Timeline updateTimeline;
 
     public CrowdfundingView(CrowdfundingController controller) {
@@ -36,6 +36,7 @@ public class CrowdfundingView extends BorderPane implements FundsChangeListener 
         controller.getModel().addFundsChangeListener(this);
 
         setupMainLayout();
+
         startUIUpdates();
     }
 
@@ -112,7 +113,7 @@ public class CrowdfundingView extends BorderPane implements FundsChangeListener 
         leftPanel.setPrefWidth(250);
         leftPanel.setStyle("-fx-background-color: #34495e;");
 
-        Label title = new Label("ИНВЕСТ-ПУЛ");
+        Label title = new Label("Пул инвестиций");
         title.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 18;");
 
         VBox fundsBox = new VBox(5);
@@ -126,7 +127,7 @@ public class CrowdfundingView extends BorderPane implements FundsChangeListener 
 
         VBox interestBox = new VBox(5);
         interestBox.setStyle("-fx-background-color: #2c3e50; -fx-padding: 10; -fx-background-radius: 5;");
-        Label interestTitle = new Label("Процентная ставка:");
+        Label interestTitle = new Label("Уровень интереса:");
         interestTitle.setStyle("-fx-text-fill: #bdc3c7; -fx-font-size: 12;");
 
         interestLabel = new Label("0.00");
@@ -232,6 +233,7 @@ public class CrowdfundingView extends BorderPane implements FundsChangeListener 
         grid.add(budgetField, 1, 2);
 
         dialog.getDialogPane().setContent(grid);
+
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
         dialog.setResultConverter(buttonType -> {
@@ -275,7 +277,7 @@ public class CrowdfundingView extends BorderPane implements FundsChangeListener 
                 poolFundsLabel.setText(String.format("₽%.2f", pool.getFunds()));
                 interestLabel.setText(String.format("%.2f", pool.getInterestIndex()));
 
-                CrowdfundingModel.SimulationStatus status = controller.getModel().getSimulationStatus();
+                SimulationStatus status = controller.getModel().getSimulationStatus();
                 simulationStatusLabel.setText("Статус: " + status.getDescription());
 
                 switch (status) {

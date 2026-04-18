@@ -1,47 +1,45 @@
 package ru.rsreu.crowdfundingsimulation.model;
 
-import javafx.beans.property.*;
-
 public class Campaign {
     private final String name;
-    private final DoubleProperty target;
-    private final DoubleProperty funds;
-    private final DoubleProperty marketingBudget;
+    private double target;
+    private double funds;
+    private double marketingBudget;
 
     public Campaign(String name, double target, double marketingBudget) {
         this.name = name;
-        this.target = new SimpleDoubleProperty(target);
-        this.marketingBudget = new SimpleDoubleProperty(marketingBudget);
-        this.funds = new SimpleDoubleProperty(0);
+        this.target = target;
+        this.marketingBudget = marketingBudget;
+        this.funds = 0;
     }
 
     public void addFunds(double amount) {
-        this.funds.set(this.funds.get() + amount);
+        this.funds += amount;
     }
 
     public double returnFunds(double amount) {
-        double currentFunds = this.funds.get();
-        if (amount > currentFunds) {
-            amount = currentFunds;
+        if (amount > this.funds) {
+            amount = this.funds;
         }
-        this.funds.set(currentFunds - amount);
+
+        this.funds -= amount;
         return amount;
     }
 
     public boolean isSuccessful() {
-        return this.funds.get() >= this.target.get();
+        return this.funds >= this.target;
     }
 
 
     public String getName() { return name; }
 
-    public double getTarget() { return target.get(); }
+    public double getTarget() { return this.target; }
     public void setTarget(double target) {
-        this.target.set(target);
+        this.target = target;
     }
 
-    public double getFunds() { return funds.get(); }
+    public double getFunds() { return this.funds; }
 
-    public double getMarketingBudget() { return marketingBudget.get(); }
-    public void setMarketingBudget(double budget) { this.marketingBudget.set(budget); }
+    public double getMarketingBudget() { return this.marketingBudget; }
+    public void setMarketingBudget(double budget) { this.marketingBudget = budget; }
 }

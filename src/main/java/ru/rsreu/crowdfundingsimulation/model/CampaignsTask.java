@@ -39,7 +39,6 @@ public class CampaignsTask implements Runnable {
 
     private double calculateTotalMarketing() {
         double total = 0;
-
         synchronized (this.campaigns) {
             for (Campaign camp : this.campaigns) {
                 if (!camp.isSuccessful()) {
@@ -59,9 +58,7 @@ public class CampaignsTask implements Runnable {
                             camp.getName(), allocation));
                     camp.addFunds(allocation);
 
-                    if (this.model instanceof CrowdfundingModel) {
-                        ((CrowdfundingModel) this.model).notifyFundsAdded(camp.getName(), allocation);
-                    }
+                    this.model.notifyFundsAdded(camp.getName(), allocation);
                 }
 
                 handleRandomReturn(rand, camp);

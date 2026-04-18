@@ -19,7 +19,8 @@ public class AnalyticsTask implements Runnable {
     private final Runnable stopSimulation;
     private final Logger logger = ProjectLogger.logger;
 
-    public AnalyticsTask(List<Campaign> campaigns, InvestmentPool pool, CrowdfundingModel model, boolean running, Runnable stopSimulation) {
+    public AnalyticsTask(List<Campaign> campaigns, InvestmentPool pool, CrowdfundingModel model,
+                         boolean running, Runnable stopSimulation) {
         this.campaigns = campaigns;
         this.pool = pool;
         this.model = model;
@@ -65,17 +66,14 @@ public class AnalyticsTask implements Runnable {
 
             if (allDone) {
                 this.logger.info(AnalyticsTask.RESOURCER.getString("simulation.stopped.by.complete.scope"));
-                if (this.model instanceof CrowdfundingModel && this.running) {
-                    ((CrowdfundingModel) this.model).setSimulationStatus(
-                            CrowdfundingModel.SimulationStatus.COMPLETED_SUCCESS
-                    );
-                }
+                this.model.setSimulationStatus(
+                        SimulationStatus.COMPLETED_SUCCESS);
                 return true;
             } else if (this.pool.getFunds() <= 0) {
                 this.logger.info(AnalyticsTask.RESOURCER.getString("simulation.stopped.by.exhausted"));
-                if (this.model instanceof CrowdfundingModel && this.running) {
-                    ((CrowdfundingModel) this.model).setSimulationStatus(
-                            CrowdfundingModel.SimulationStatus.COMPLETED_NO_FUNDS
+                if (this.running) {
+                    this.model.setSimulationStatus(
+                            SimulationStatus.COMPLETED_NO_FUNDS
                     );
                 }
                 for (Campaign camp : this.campaigns) {
