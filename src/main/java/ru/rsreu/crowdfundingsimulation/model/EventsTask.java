@@ -11,7 +11,7 @@ public class EventsTask implements Runnable {
     private static final Resourcer RESOURCER = ProjectResourcer.getInstance();
 
     private static final double INTEREST_DELTA_RANGE = 0.2;
-    private static final long DAY_DELAY_MS = 5000;
+    private static final long DAY_DELAY_MS = 9000;
 
     private final InvestmentPool pool;
     private volatile boolean running;
@@ -31,6 +31,19 @@ public class EventsTask implements Runnable {
             replenishPool();
             updateMarketInterest(rand);
             this.model.incrementDay();
+
+            if (this.model.getCurrentDay() >= this.model.getSimulationDays()) {
+                this.logger.info(RESOURCER.getString("simulation.stopped.by.time"));
+
+                if (this.model instanceof CrowdfundingModel) {
+                    ((CrowdfundingModel) this.model).setSimulationStatus(
+                            CrowdfundingModel.SimulationStatus.COMPLETED_TIME
+                    );
+                }
+                this.model.stopSimulation();
+                break;
+            }
+
             pauseDay();
         }
     }

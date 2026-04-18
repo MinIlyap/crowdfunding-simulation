@@ -3,6 +3,9 @@ package ru.rsreu.crowdfundingsimulation.model;
 import com.prutzkow.projectlogger.ProjectLogger;
 import com.prutzkow.resourcer.ProjectResourcer;
 import com.prutzkow.resourcer.Resourcer;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import ru.rsreu.crowdfundingsimulation.listener.FundsChangeListener;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,7 +17,9 @@ import java.util.logging.Logger;
 public class CrowdfundingModel {
     private static final Resourcer RESOURCER = ProjectResourcer.getInstance();
 
-    private final List<Campaign> campaigns = new ArrayList<>();
+    private final List<FundsChangeListener> fundsListeners = new ArrayList<>();
+
+    private final ObservableList<Campaign> campaigns = FXCollections.observableArrayList();
     private final InvestmentPool pool;
     private volatile boolean running = false;
     private int currentDay = 0;
@@ -22,13 +27,78 @@ public class CrowdfundingModel {
     private ExecutorService executor;
     private final Logger logger = ProjectLogger.logger;
 
+    private volatile SimulationStatus simulationStatus = SimulationStatus.STOPPED;
+
+    public enum SimulationStatus {
+        RUNNING("Запущена"),
+        STOPPED("Остановлена"),
+        COMPLETED_SUCCESS("Завершена (все кампании успешны)"),
+        COMPLETED_TIME("Завершена (достигнут лимит дней)"),
+        COMPLETED_NO_FUNDS("Завершена (средства пула исчерпаны)");
+
+        private final String description;
+
+        SimulationStatus(String description) {
+            this.description = description;
+        }
+
+        public String getDescription() {
+            return description;
+        }
+    }
+
+    public SimulationStatus getSimulationStatus() {
+        return simulationStatus;
+    }
+
+    public void setSimulationStatus(SimulationStatus status) {
+        if (this.simulationStatus == SimulationStatus.STOPPED && status != SimulationStatus.STOPPED) {
+            return;
+        }
+        this.simulationStatus = status;
+    }
+
+    public void forceSetSimulationStatus(SimulationStatus status) {
+        this.simulationStatus = status;
+    }
+
     public CrowdfundingModel(double initialFunds, double initialInterest, int simulationDays) {
         this.pool = new InvestmentPool(initialFunds, initialInterest);
         this.simulationDays = simulationDays;
     }
 
     public synchronized void addCampaign(String name, double target, double marketingBudget) {
-        this.campaigns.add(new Campaign(name, target, marketingBudget));
+        Campaign newCampaign = new Campaign(name, target, marketingBudget);
+        this.campaigns.add(newCampaign);
+    }
+
+    public synchronized void updateCampaignTarget(String name, double newTarget) {
+        for (Campaign camp : this.campaigns) {
+            if (camp.getName().equals(name)) {
+                camp.setTarget(newTarget);
+                break;
+            }
+        }
+    }
+
+    public void addFundsChangeListener(FundsChangeListener listener) {
+        fundsListeners.add(listener);
+    }
+
+    public void removeFundsChangeListener(FundsChangeListener listener) {
+        fundsListeners.remove(listener);
+    }
+
+    public void notifyFundsAdded(String campaignName, double amount) {
+        for (FundsChangeListener listener : fundsListeners) {
+            listener.onFundsAdded(campaignName, amount);
+        }
+    }
+
+    public void notifyFundsReturned(String campaignName, double amount) {
+        for (FundsChangeListener listener : fundsListeners) {
+            listener.onFundsReturned(campaignName, amount);
+        }
     }
 
     public void startSimulation() {
@@ -36,11 +106,12 @@ public class CrowdfundingModel {
             return;
         }
         this.running = true;
+        this.simulationStatus = SimulationStatus.RUNNING;
 
         this.executor = Executors.newVirtualThreadPerTaskExecutor();
-        this.executor.submit(new CampaignsTask(this.campaigns, this.pool, this.running));
+        this.executor.submit(new CampaignsTask(this.campaigns, this.pool, this, this.running));
         this.executor.submit(new EventsTask(this.pool,this.running, this));
-        this.executor.submit(new AnalyticsTask(this.campaigns, this.pool, this.running, this::stopSimulation));
+        this.executor.submit(new AnalyticsTask(this.campaigns, this.pool, this, this.running, this::stopSimulation));
     }
 
     public void stopSimulation() {
@@ -75,8 +146,16 @@ public class CrowdfundingModel {
         }
     }
 
-    public synchronized List<Campaign> getCampaigns() {
-        return new ArrayList<>(this.campaigns);
+    public ObservableList<Campaign> getCampaigns() {
+        return this.campaigns;
+    }
+
+    public int getCurrentDay() {
+        return this.currentDay;
+    }
+
+    public int getSimulationDays() {
+        return this.simulationDays;
     }
 
     public InvestmentPool getPool() {

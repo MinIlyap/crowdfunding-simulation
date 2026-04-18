@@ -10,17 +10,19 @@ import java.util.logging.Logger;
 public class AnalyticsTask implements Runnable {
     private static final Resourcer RESOURCER = ProjectResourcer.getInstance();
 
-    private static final long ANALYTICS_DELAY_MS = 2000;
+    private static final long ANALYTICS_DELAY_MS = 4500;
 
     private final List<Campaign> campaigns;
     private final InvestmentPool pool;
+    private final CrowdfundingModel model;
     private volatile boolean running;
     private final Runnable stopSimulation;
     private final Logger logger = ProjectLogger.logger;
 
-    public AnalyticsTask(List<Campaign> campaigns, InvestmentPool pool, boolean running, Runnable stopSimulation) {
+    public AnalyticsTask(List<Campaign> campaigns, InvestmentPool pool, CrowdfundingModel model, boolean running, Runnable stopSimulation) {
         this.campaigns = campaigns;
         this.pool = pool;
+        this.model = model;
         this.running = running;
         this.stopSimulation = stopSimulation;
     }
@@ -38,22 +40,53 @@ public class AnalyticsTask implements Runnable {
 
     private boolean checkAllCampaignsDone() {
         synchronized (this.campaigns) {
+            if (!this.running) {
+                return true;
+            }
+
             boolean allDone = true;
+            int successfulCount = 0;
+            int totalCount = this.campaigns.size();
 
             for (Campaign camp : this.campaigns) {
-                if (!camp.isSuccessful()) {
-                    if (this.pool.getFunds() <= 0) {
-                        this.logger.info(AnalyticsTask.RESOURCER.getString("simulation.stopped.by.exhausted"));
-                        return true;
-                    }
+                if (camp.isSuccessful()) {
+                    successfulCount++;
+                } else {
                     allDone = false;
+
+                    double progress = (camp.getFunds() / camp.getTarget()) * 100;
+                    this.logger.info(String.format("Кампания %s: %.1f%% от цели",
+                            camp.getName(), progress));
                 }
             }
 
+            this.logger.info(String.format("Статус кампаний: %d/%d успешных",
+                    successfulCount, totalCount));
+
             if (allDone) {
                 this.logger.info(AnalyticsTask.RESOURCER.getString("simulation.stopped.by.complete.scope"));
+                if (this.model instanceof CrowdfundingModel && this.running) {
+                    ((CrowdfundingModel) this.model).setSimulationStatus(
+                            CrowdfundingModel.SimulationStatus.COMPLETED_SUCCESS
+                    );
+                }
+                return true;
+            } else if (this.pool.getFunds() <= 0) {
+                this.logger.info(AnalyticsTask.RESOURCER.getString("simulation.stopped.by.exhausted"));
+                if (this.model instanceof CrowdfundingModel && this.running) {
+                    ((CrowdfundingModel) this.model).setSimulationStatus(
+                            CrowdfundingModel.SimulationStatus.COMPLETED_NO_FUNDS
+                    );
+                }
+                for (Campaign camp : this.campaigns) {
+                    if (!camp.isSuccessful()) {
+                        this.logger.info(String.format("Кампания %s не достигла цели (%.2f/%.2f)",
+                                camp.getName(), camp.getFunds(), camp.getTarget()));
+                    }
+                }
+                return true;
             }
-            return allDone;
+            return false;
         }
     }
 

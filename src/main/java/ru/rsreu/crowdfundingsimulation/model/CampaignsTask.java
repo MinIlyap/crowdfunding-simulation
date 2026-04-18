@@ -12,16 +12,18 @@ public class CampaignsTask implements Runnable {
     private static final Resourcer RESOURCER = ProjectResourcer.getInstance();
 
     private static final double RETURN_PROBABILITY = 0.05;
-    private static final long STEP_DELAY_MS = 1000;
+    private static final long STEP_DELAY_MS = 3000;
 
     private final List<Campaign> campaigns;
     private final InvestmentPool pool;
+    private final CrowdfundingModel model;
     private volatile boolean running;
     private final Logger logger = ProjectLogger.logger;
 
-    public CampaignsTask(List<Campaign> campaigns, InvestmentPool pool, boolean running) {
+    public CampaignsTask(List<Campaign> campaigns, InvestmentPool pool, CrowdfundingModel model, boolean running) {
         this.campaigns = campaigns;
         this.pool = pool;
+        this.model = model;
         this.running = running;
     }
 
@@ -37,22 +39,31 @@ public class CampaignsTask implements Runnable {
 
     private double calculateTotalMarketing() {
         double total = 0;
+
         synchronized (this.campaigns) {
             for (Campaign camp : this.campaigns) {
-                total += camp.getMarketingBudget();
+                if (!camp.isSuccessful()) {
+                    total += camp.getMarketingBudget();
+                }
             }
         }
-
         return total;
     }
 
     private void processAllCampaigns(Random rand, double totalMarketing) {
         synchronized (this.campaigns) {
             for (Campaign camp : this.campaigns) {
-                double allocation = this.pool.allocateToCampaign(camp.getMarketingBudget(), totalMarketing);
-                this.logger.info(String.format(CampaignsTask.RESOURCER.getString("campaign.allocation"),
-                        camp.getName(), allocation));
-                camp.addFunds(allocation);
+                if (!camp.isSuccessful()) {
+                    double allocation = this.pool.allocateToCampaign(camp.getMarketingBudget(), totalMarketing);
+                    this.logger.info(String.format(CampaignsTask.RESOURCER.getString("campaign.allocation"),
+                            camp.getName(), allocation));
+                    camp.addFunds(allocation);
+
+                    if (this.model instanceof CrowdfundingModel) {
+                        ((CrowdfundingModel) this.model).notifyFundsAdded(camp.getName(), allocation);
+                    }
+                }
+
                 handleRandomReturn(rand, camp);
             }
         }
@@ -69,6 +80,8 @@ public class CampaignsTask implements Runnable {
             this.pool.returnFunds(returned);
             logger.info(String.format(CampaignsTask.RESOURCER.getString("campaign.return"),
                     camp.getName(), returned));
+
+            model.notifyFundsReturned(camp.getName(), returned);
         }
     }
 

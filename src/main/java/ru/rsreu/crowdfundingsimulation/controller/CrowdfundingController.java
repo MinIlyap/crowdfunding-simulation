@@ -29,7 +29,17 @@ public class CrowdfundingController {
     }
 
     public void stopSimulation() {
+        this.model.forceSetSimulationStatus(CrowdfundingModel.SimulationStatus.STOPPED);
         this.model.stopSimulation();
+    }
+
+    public void updateCampaign(String name, double newTarget, double newBudget) {
+        this.model.updateCampaignMarketing(name, newBudget);
+
+        this.model.updateCampaignTarget(name, newTarget);
+
+        this.logger.info(String.format("Компания %s обновлена: цель=%.2f, бюджет=%.2f",
+                name, newTarget, newBudget));
     }
 
     public void updateMarketing(String name, double newBudget) {
@@ -42,5 +52,9 @@ public class CrowdfundingController {
         this.model.getPool().updateInterest(deltaInterest);
         this.logger.info(String.format(CrowdfundingController.RESOURCER.getString("event.interest_changed"),
                 deltaInterest));
+    }
+
+    public CrowdfundingModel getModel() {
+        return model;
     }
 }
