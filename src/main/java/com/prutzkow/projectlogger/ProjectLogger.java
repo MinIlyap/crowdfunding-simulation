@@ -1,4 +1,4 @@
-package ru.rsreu.crowdfundingsimulation.projectlogger;
+package com.prutzkow.projectlogger;
 
 import java.io.IOException;
 import java.util.logging.*;
@@ -8,7 +8,7 @@ public class ProjectLogger {
 
     private static Logger configureLogger() {
         ProjectLogger.setLogRecordFormat();
-        var logger = Logger.getLogger("ru.rsreu.crowdfundingsimulation");
+        var logger = Logger.getLogger("com.prutzkow");
         logger.setLevel(Level.INFO);
         logger.setUseParentHandlers(false);
         Handler handler = ProjectLogger.configureConsoleHandler();
