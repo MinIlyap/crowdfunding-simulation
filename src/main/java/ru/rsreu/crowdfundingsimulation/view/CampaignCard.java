@@ -15,6 +15,7 @@ import javafx.util.Duration;
 public class CampaignCard extends VBox {
     private static final Resourcer RESOURCER = ProjectResourcer.getInstance();
 
+    private final long campaignId;
     private final String name;
     private double funds = 0.0;
     private double target;
@@ -29,7 +30,8 @@ public class CampaignCard extends VBox {
     private final ContextMenu contextMenu;
     private final CampaignUpdateHandler updateHandler;
 
-    public CampaignCard(String name, double target, double marketingBudget, CampaignUpdateHandler updateHandler) {
+    public CampaignCard(long campaignId, String name, double target, double marketingBudget, CampaignUpdateHandler updateHandler) {
+        this.campaignId = campaignId;
         this.name = name;
         this.target = target;
         this.marketingBudget = marketingBudget;
@@ -104,10 +106,6 @@ public class CampaignCard extends VBox {
         return this.target;
     }
 
-    public double getMarketingBudget() {
-        return this.marketingBudget;
-    }
-
     public void setTarget(double target) {
         this.target = target;
     }
@@ -167,7 +165,7 @@ public class CampaignCard extends VBox {
 
                     if (newTarget > 0 && newBudget >= 0) {
                         if (this.updateHandler != null) {
-                            this.updateHandler.onCampaignUpdate(this.name, newTarget, newBudget);
+                            this.updateHandler.onCampaignUpdate(this.campaignId, newTarget, newBudget);
                         }
                         return ButtonType.OK;
                     } else {

@@ -12,7 +12,9 @@ import java.util.logging.Logger;
 
 public class Campaign {
     private static final Resourcer RESOURCER = ProjectResourcer.getInstance();
+    static long nextId = 1;
 
+    private final long id;
     private final String name;
     private double target;
     private double funds;
@@ -21,6 +23,7 @@ public class Campaign {
     private final Logger logger = ProjectLogger.logger;
 
     public Campaign(String name, double target, double marketingBudget) {
+        this.id = Campaign.nextId++;
         this.name = name;
         this.target = target;
         this.marketingBudget = marketingBudget;
@@ -28,6 +31,7 @@ public class Campaign {
     }
 
     public Campaign(CampaignData data) {
+        this.id = data.getId();
         this.name = data.getName();
         this.target = data.getTarget();
         this.marketingBudget = data.getMarketingBudget();
@@ -35,7 +39,12 @@ public class Campaign {
     }
 
     public CampaignData toData() {
-        return new CampaignData(this.name, getTarget(), getFunds(), getMarketingBudget());
+        return new CampaignData(
+                getId(),
+                this.name,
+                getTarget(),
+                getFunds(),
+                getMarketingBudget());
     }
 
     public void addFunds(double amount) {
@@ -61,12 +70,16 @@ public class Campaign {
             pool.returnFunds(returned);
             logger.log(Level.INFO, Campaign.RESOURCER.getString("campaign.return"),
                     new Object[]{name, returned});
-            model.notifyFundsReturned(name, returned);
+            model.notifyFundsReturned(this.id, returned);
         }
     }
 
     public boolean isSuccessful() {
         return this.funds >= this.target;
+    }
+
+    public long getId() {
+        return this.id;
     }
 
     public String getName() {

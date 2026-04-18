@@ -31,12 +31,12 @@ public class CrowdfundingController {
                 new Object[] {name, marketingBudget});
     }
 
-    public void updateCampaign(String name, double newTarget, double newBudget) {
-        this.model.updateCampaignMarketing(name, newBudget);
-        this.model.updateCampaignTarget(name, newTarget);
+    public void updateCampaign(long id, double newTarget, double newBudget) {
+        this.model.updateCampaignMarketing(id, newBudget);
+        this.model.updateCampaignTarget(id, newTarget);
 
         this.logger.log(Level.INFO, CrowdfundingController.RESOURCER.getString("campaign.update"),
-                new Object[] {name, newTarget, newBudget});
+                new Object[] {id, newTarget, newBudget});
     }
 
     public void saveSimulation(File file) {

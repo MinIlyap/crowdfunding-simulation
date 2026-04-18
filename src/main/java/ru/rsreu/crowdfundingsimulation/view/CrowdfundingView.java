@@ -28,7 +28,7 @@ public class CrowdfundingView extends BorderPane implements FundsChangeListener,
     private static final Resourcer RESOURCER = ProjectResourcer.getInstance();
 
     private final CrowdfundingController controller;
-    private final Map<String, CampaignCard> campaignCards = new HashMap<>();
+    private final Map<Long, CampaignCard> campaignCards = new HashMap<>();
     private FlowPane campaignsContainer;
     private Label poolFundsLabel;
     private Label interestLabel;
@@ -334,8 +334,8 @@ public class CrowdfundingView extends BorderPane implements FundsChangeListener,
         alert.showAndWait();
     }
 
-    private void handleCampaignUpdate(String campaignName, double newTarget, double newBudget) {
-        this.controller.updateCampaign(campaignName, newTarget, newBudget);
+    private void handleCampaignUpdate(long id, double newTarget, double newBudget) {
+        this.controller.updateCampaign(id, newTarget, newBudget);
     }
 
     private void updateDashboard() {
@@ -364,9 +364,9 @@ public class CrowdfundingView extends BorderPane implements FundsChangeListener,
     }
 
     @Override
-    public void onFundsAdded(String campaignName, double amount) {
+    public void onFundsAdded(long campaignId, double amount) {
         Platform.runLater(() -> {
-            CampaignCard card = this.campaignCards.get(campaignName);
+            CampaignCard card = this.campaignCards.get(campaignId);
             if (card != null) {
                 card.addFunds(amount);
                 card.highlightPositive(amount);
@@ -377,9 +377,9 @@ public class CrowdfundingView extends BorderPane implements FundsChangeListener,
     }
 
     @Override
-    public void onFundsReturned(String campaignName, double amount) {
+    public void onFundsReturned(long campaignId, double amount) {
         Platform.runLater(() -> {
-            CampaignCard card = this.campaignCards.get(campaignName);
+            CampaignCard card = this.campaignCards.get(campaignId);
             if (card != null) {
                 card.returnFunds(amount);
                 card.highlightNegative(amount);
@@ -436,11 +436,11 @@ public class CrowdfundingView extends BorderPane implements FundsChangeListener,
     }
 
     @Override
-    public void onCampaignAdded(String name, double target, double marketingBudget) {
+    public void onCampaignAdded(long id, String name, double target, double marketingBudget) {
         Platform.runLater(() -> {
-            if (!this.campaignCards.containsKey(name)) {
-                CampaignCard card = new CampaignCard(name, target, marketingBudget, this::handleCampaignUpdate);
-                this.campaignCards.put(name, card);
+            if (!this.campaignCards.containsKey(id)) {
+                CampaignCard card = new CampaignCard(id, name, target, marketingBudget, this::handleCampaignUpdate);
+                this.campaignCards.put(id, card);
                 this.campaignsContainer.getChildren().add(card);
                 updateDashboard();
             }
@@ -448,9 +448,9 @@ public class CrowdfundingView extends BorderPane implements FundsChangeListener,
     }
 
     @Override
-    public void onCampaignTargetChanged(String name, double newTarget) {
+    public void onCampaignTargetChanged(long id, double newTarget) {
         Platform.runLater(() -> {
-            CampaignCard card = this.campaignCards.get(name);
+            CampaignCard card = this.campaignCards.get(id);
             if (card != null) {
                 card.setTarget(newTarget);
                 card.updateData();
@@ -460,9 +460,9 @@ public class CrowdfundingView extends BorderPane implements FundsChangeListener,
     }
 
     @Override
-    public void onCampaignMarketingChanged(String name, double newMarketingBudget) {
+    public void onCampaignMarketingChanged(long id, double newMarketingBudget) {
         Platform.runLater(() -> {
-            CampaignCard card = this.campaignCards.get(name);
+            CampaignCard card = this.campaignCards.get(id);
             if (card != null) {
                 card.setMarketingBudget(newMarketingBudget);
                 card.updateData();

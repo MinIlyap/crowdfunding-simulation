@@ -69,17 +69,20 @@ public class CrowdfundingModel {
             }
             this.campaigns.clear();
 
+            long maxId = 1;
             for (CampaignData campaignData : data.getCampaigns()) {
                 Campaign campaign = new Campaign(campaignData);
                 this.campaigns.add(campaign);
                 for (CampaignChangeListener listener : this.campListeners) {
-                    listener.onCampaignAdded(campaign.getName(), campaign.getTarget(), campaign.getMarketingBudget());
+                    listener.onCampaignAdded(campaign.getId(), campaign.getName(), campaign.getTarget(), campaign.getMarketingBudget());
                 }
+                maxId = Math.max(maxId, campaign.getId());
 
                 if (campaign.getFunds() > 0) {
-                    notifyFundsAdded(campaign.getName(), campaign.getFunds());
+                    notifyFundsAdded(campaign.getId(), campaign.getFunds());
                 }
             }
+            Campaign.nextId = maxId + 1;
         }
 
         this.pool.setFunds(data.getPoolFunds());
@@ -100,28 +103,28 @@ public class CrowdfundingModel {
         Campaign newCampaign = new Campaign(name, target, marketingBudget);
         this.campaigns.add(newCampaign);
         for (CampaignChangeListener listener : this.campListeners) {
-            listener.onCampaignAdded(name, target, marketingBudget);
+            listener.onCampaignAdded(newCampaign.getId(), name, target, marketingBudget);
         }
     }
 
-    public synchronized void updateCampaignTarget(String name, double newTarget) {
+    public synchronized void updateCampaignTarget(long id, double newTarget) {
         for (Campaign camp : this.campaigns) {
-            if (camp.getName().equals(name)) {
+            if (camp.getId() == id) {
                 camp.setTarget(newTarget);
                 for (CampaignChangeListener listener : this.campListeners) {
-                    listener.onCampaignTargetChanged(name, newTarget);
+                    listener.onCampaignTargetChanged(id, newTarget);
                 }
                 break;
             }
         }
     }
 
-    public synchronized void updateCampaignMarketing(String name, double newBudget) {
+    public synchronized void updateCampaignMarketing(long id, double newBudget) {
         for (Campaign camp : this.campaigns) {
-            if (camp.getName().equals(name)) {
+            if (camp.getId() == id) {
                 camp.setMarketingBudget(newBudget);
                 for (CampaignChangeListener listener : this.campListeners) {
-                    listener.onCampaignMarketingChanged(name, newBudget);
+                    listener.onCampaignMarketingChanged(id, newBudget);
                 }
                 break;
             }
@@ -160,15 +163,15 @@ public class CrowdfundingModel {
         this.campListeners.remove(listener);
     }
 
-    public void notifyFundsAdded(String campaignName, double amount) {
+    public void notifyFundsAdded(long campaignId, double amount) {
         for (FundsChangeListener listener : this.fundsListeners) {
-            listener.onFundsAdded(campaignName, amount);
+            listener.onFundsAdded(campaignId, amount);
         }
     }
 
-    public void notifyFundsReturned(String campaignName, double amount) {
+    public void notifyFundsReturned(long campaignId, double amount) {
         for (FundsChangeListener listener : this.fundsListeners) {
-            listener.onFundsReturned(campaignName, amount);
+            listener.onFundsReturned(campaignId, amount);
         }
     }
 
@@ -187,18 +190,14 @@ public class CrowdfundingModel {
         synchronized (this.campaigns) {
             for (Campaign campaign : this.campaigns) {
                 for (CampaignChangeListener listener : this.campListeners) {
-                    listener.onCampaignAdded(campaign.getName(), campaign.getTarget(), campaign.getMarketingBudget());
+                    listener.onCampaignAdded(campaign.getId(), campaign.getName(), campaign.getTarget(), campaign.getMarketingBudget());
                 }
 
                 if (campaign.getFunds() > 0) {
-                    notifyFundsAdded(campaign.getName(), campaign.getFunds());
+                    notifyFundsAdded(campaign.getId(), campaign.getFunds());
                 }
             }
         }
-    }
-
-    public SimulationStatus getSimulationStatus() {
-        return this.simulationStatus;
     }
 
     public void setSimulationStatus(SimulationStatus status) {

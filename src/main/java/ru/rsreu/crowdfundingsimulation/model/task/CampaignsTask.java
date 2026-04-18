@@ -60,7 +60,7 @@ public class CampaignsTask implements Runnable {
                             new Object[] {camp.getName(), allocation});
                     camp.addFunds(allocation);
 
-                    this.model.notifyFundsAdded(camp.getName(), allocation);
+                    this.model.notifyFundsAdded(camp.getId(), allocation);
                 }
 
                 camp.handleRandomReturn(rand, pool, model);
