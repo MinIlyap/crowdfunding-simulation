@@ -8,6 +8,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.stage.FileChooser;
 import javafx.util.Duration;
 import ru.rsreu.crowdfundingsimulation.controller.CrowdfundingController;
 import ru.rsreu.crowdfundingsimulation.listener.FundsChangeListener;
@@ -15,6 +16,9 @@ import ru.rsreu.crowdfundingsimulation.model.Campaign;
 import ru.rsreu.crowdfundingsimulation.model.InvestmentPool;
 import ru.rsreu.crowdfundingsimulation.model.SimulationStatus;
 
+import java.io.File;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,9 +38,7 @@ public class CrowdfundingView extends BorderPane implements FundsChangeListener 
         this.controller = controller;
 
         controller.getModel().addFundsChangeListener(this);
-
         setupMainLayout();
-
         startUIUpdates();
     }
 
@@ -98,7 +100,7 @@ public class CrowdfundingView extends BorderPane implements FundsChangeListener 
         Label titleLabel = new Label("Crowdfunding Simulation");
         titleLabel.setStyle("-fx-text-fill: white; -fx-font-size: 24; -fx-font-weight: bold;");
 
-        simulationStatusLabel = new Label("Статус: Остановлено");
+        simulationStatusLabel = new Label("Status: Stopped");
         simulationStatusLabel.setStyle("-fx-text-fill: #ecf0f1; -fx-font-size: 14;");
 
         HBox.setHgrow(titleLabel, Priority.ALWAYS);
@@ -113,21 +115,21 @@ public class CrowdfundingView extends BorderPane implements FundsChangeListener 
         leftPanel.setPrefWidth(250);
         leftPanel.setStyle("-fx-background-color: #34495e;");
 
-        Label title = new Label("Пул инвестиций");
+        Label title = new Label("Investment pool");
         title.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 18;");
 
         VBox fundsBox = new VBox(5);
         fundsBox.setStyle("-fx-background-color: #2c3e50; -fx-padding: 10; -fx-background-radius: 5;");
-        Label fundsTitle = new Label("Доступные средства:");
+        Label fundsTitle = new Label("Available funds:");
         fundsTitle.setStyle("-fx-text-fill: #bdc3c7; -fx-font-size: 12;");
 
-        poolFundsLabel = new Label("₽0.00");
+        poolFundsLabel = new Label("0.00₽");
         poolFundsLabel.setStyle("-fx-text-fill: #27ae60; -fx-font-size: 24; -fx-font-weight: bold;");
         fundsBox.getChildren().addAll(fundsTitle, poolFundsLabel);
 
         VBox interestBox = new VBox(5);
         interestBox.setStyle("-fx-background-color: #2c3e50; -fx-padding: 10; -fx-background-radius: 5;");
-        Label interestTitle = new Label("Уровень интереса:");
+        Label interestTitle = new Label("Interest level:");
         interestTitle.setStyle("-fx-text-fill: #bdc3c7; -fx-font-size: 12;");
 
         interestLabel = new Label("0.00");
@@ -145,30 +147,106 @@ public class CrowdfundingView extends BorderPane implements FundsChangeListener 
         rightPanel.setPrefWidth(200);
         rightPanel.setStyle("-fx-background-color: #34495e;");
 
-        Label title = new Label("УПРАВЛЕНИЕ");
+        Label title = new Label("CONTROL");
         title.setStyle("-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 16;");
 
-        Button startBtn = new Button("СТАРТ");
+        Button startBtn = new Button("START");
         startBtn.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-pref-width: 150;");
         startBtn.setOnAction(e -> {
-            controller.startSimulation();
-            simulationStatusLabel.setText("Статус: Запущено");
+            controller.getModel().startSimulation();
+            simulationStatusLabel.setText("Status: Started");
         });
 
-        Button stopBtn = new Button("СТОП");
+        Button stopBtn = new Button("STOP");
         stopBtn.setStyle("-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-pref-width: 150;");
         stopBtn.setOnAction(e -> {
-            controller.stopSimulation();
-            simulationStatusLabel.setText("Статус: Остановлено");
+            controller.getModel().setSimulationStatus(SimulationStatus.STOPPED);
+            controller.getModel().stopSimulation();
+            simulationStatusLabel.setText("Status: Stopped");
         });
 
-        Button addCampaignBtn = new Button("+ КОМПАНИЯ");
-        addCampaignBtn.setStyle("-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-pref-width: 150;");
+        Button saveBtn = new Button("💾 SAVE");
+        saveBtn.setStyle("-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-pref-width: 150;");
+        saveBtn.setOnAction(e -> saveSimulation());
+
+        Button loadBtn = new Button("📂 LOAD");
+        loadBtn.setStyle("-fx-background-color: #9b59b6; -fx-text-fill: white; -fx-font-weight: bold; -fx-pref-width: 150;");
+        loadBtn.setOnAction(e -> loadSimulation());
+
+        Button addCampaignBtn = new Button("+ CAMPAIGN");
+        addCampaignBtn.setStyle("-fx-background-color: #f39c12; -fx-text-fill: white; -fx-font-weight: bold; -fx-pref-width: 150;");
         addCampaignBtn.setOnAction(e -> showAddCampaignDialog());
 
-        rightPanel.getChildren().addAll(title, startBtn, stopBtn, addCampaignBtn);
+        rightPanel.getChildren().addAll(title, startBtn, stopBtn, saveBtn, loadBtn, addCampaignBtn);
 
         return rightPanel;
+    }
+
+    private void saveSimulation() {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Save the simulation");
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Simulation files", "*.sim")
+        );
+
+        String fileName = "simulation_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm")) + ".sim";
+        fileChooser.setInitialFileName(fileName);
+
+        File file = fileChooser.showSaveDialog(this.getScene().getWindow());
+        if (file != null) {
+            try {
+                controller.saveSimulation(file);
+                showSuccessAlert("Success", "The simulation was successfully saved to file:" + file.getName());
+            } catch (Exception e) {
+                showErrorAlert("Ошибка", "Failed to save simulation:" + e.getMessage());
+            }
+        }
+    }
+
+    private void loadSimulation() {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Load the simulation");
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Simulation files", "*.sim")
+        );
+
+        File file = fileChooser.showOpenDialog(this.getScene().getWindow());
+        if (file != null) {
+            try {
+                stopUpdates();
+
+                campaignsContainer.getChildren().clear();
+                campaignCards.clear();
+
+                controller.loadSimulation(file);
+
+                controller.getModel().addFundsChangeListener(this);
+
+                startUIUpdates();
+
+                showSuccessAlert("Success", "Simulation successfully loaded from file:" + file.getName());
+            } catch (Exception e) {
+                showErrorAlert("Error", "Failed to load simulation:" + e.getMessage());
+                controller.getModel().addFundsChangeListener(this);
+                startUIUpdates();
+            }
+        }
+    }
+
+    private void showSuccessAlert(String title, String message) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
+    private void showErrorAlert(String title, String message) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 
     private HBox createBottomPanel() {
@@ -178,7 +256,7 @@ public class CrowdfundingView extends BorderPane implements FundsChangeListener 
         bottomPanel.setAlignment(Pos.CENTER_LEFT);
 
         VBox dayBox = new VBox(5);
-        Label dayTitle = new Label("ДЕНЬ СИМУЛЯЦИИ");
+        Label dayTitle = new Label("SIMULATION DAY");
         dayTitle.setStyle("-fx-text-fill: #bdc3c7; -fx-font-size: 12;");
 
         dayLabel = new Label("0");
@@ -186,7 +264,7 @@ public class CrowdfundingView extends BorderPane implements FundsChangeListener 
         dayBox.getChildren().addAll(dayTitle, dayLabel);
 
         VBox activeBox = new VBox(5);
-        Label activeTitle = new Label("АКТИВНЫЕ КАМПАНИИ");
+        Label activeTitle = new Label("ACTIVE CAMPAIGNS");
         activeTitle.setStyle("-fx-text-fill: #bdc3c7; -fx-font-size: 12;");
 
         activeCampaignsLabel = new Label("0");
@@ -194,7 +272,7 @@ public class CrowdfundingView extends BorderPane implements FundsChangeListener 
         activeBox.getChildren().addAll(activeTitle, activeCampaignsLabel);
 
         VBox successBox = new VBox(5);
-        Label successTitle = new Label("УСПЕШНЫЕ КАМПАНИИ");
+        Label successTitle = new Label("SUCCESSFUL CAMPAIGNS");
         successTitle.setStyle("-fx-text-fill: #bdc3c7; -fx-font-size: 12;");
 
         Label successLabel = new Label("0");
@@ -208,28 +286,28 @@ public class CrowdfundingView extends BorderPane implements FundsChangeListener 
 
     private void showAddCampaignDialog() {
         Dialog<ButtonType> dialog = new Dialog<>();
-        dialog.setTitle("Добавить компанию");
-        dialog.setHeaderText("Введите данные новой компании");
+        dialog.setTitle("Add a campaign");
+        dialog.setHeaderText("Enter new campaign details");
 
         TextField nameField = new TextField();
-        nameField.setPromptText("Название компании");
+        nameField.setPromptText("Campaign name");
 
         TextField targetField = new TextField();
-        targetField.setPromptText("Целевая сумма");
+        targetField.setPromptText("Target amount");
 
         TextField budgetField = new TextField();
-        budgetField.setPromptText("Маркетинговый бюджет");
+        budgetField.setPromptText("Marketing budget");
 
         GridPane grid = new GridPane();
         grid.setHgap(10);
         grid.setVgap(10);
         grid.setPadding(new Insets(20, 150, 10, 10));
 
-        grid.add(new Label("Название:"), 0, 0);
+        grid.add(new Label("Name:"), 0, 0);
         grid.add(nameField, 1, 0);
-        grid.add(new Label("Цель:"), 0, 1);
+        grid.add(new Label("Target:"), 0, 1);
         grid.add(targetField, 1, 1);
-        grid.add(new Label("Бюджет:"), 0, 2);
+        grid.add(new Label("Budget:"), 0, 2);
         grid.add(budgetField, 1, 2);
 
         dialog.getDialogPane().setContent(grid);
@@ -247,7 +325,7 @@ public class CrowdfundingView extends BorderPane implements FundsChangeListener 
                         controller.createCampaign(name, target, budget);
                     }
                 } catch (NumberFormatException e) {
-                    showAlert("Ошибка", "Пожалуйста, введите корректные числовые значения");
+                    showAlert("Error", "Please enter valid numerical values.");
                 }
             }
             return null;
@@ -274,11 +352,11 @@ public class CrowdfundingView extends BorderPane implements FundsChangeListener 
         try {
             InvestmentPool pool = controller.getModel().getPool();
             Platform.runLater(() -> {
-                poolFundsLabel.setText(String.format("₽%.2f", pool.getFunds()));
+                poolFundsLabel.setText(String.format("%.2f₽", pool.getFunds()));
                 interestLabel.setText(String.format("%.2f", pool.getInterestIndex()));
 
                 SimulationStatus status = controller.getModel().getSimulationStatus();
-                simulationStatusLabel.setText("Статус: " + status.getDescription());
+                simulationStatusLabel.setText("Status: " + status.getDescription());
 
                 switch (status) {
                     case RUNNING:
@@ -299,6 +377,11 @@ public class CrowdfundingView extends BorderPane implements FundsChangeListener 
 
             List<Campaign> campaigns = controller.getModel().getCampaigns();
             Platform.runLater(() -> {
+                if (campaignCards.size() != campaigns.size()) {
+                    campaignsContainer.getChildren().clear();
+                    campaignCards.clear();
+                }
+
                 for (Campaign campaign : campaigns) {
                     CampaignCard card = campaignCards.get(campaign.getName());
                     if (card == null) {
@@ -314,7 +397,7 @@ public class CrowdfundingView extends BorderPane implements FundsChangeListener 
             });
 
         } catch (Exception e) {
-            System.err.println("Ошибка в updateUI: " + e.getMessage());
+            System.err.println("Error in updateUI: " + e.getMessage());
             e.printStackTrace();
         }
     }
@@ -341,12 +424,8 @@ public class CrowdfundingView extends BorderPane implements FundsChangeListener 
             Label successLabel = (Label) successBox.getChildren().get(1);
             successLabel.setText(String.valueOf(successCount));
 
-            if (currentDay >= controller.getModel().getSimulationDays()) {
-                simulationStatusLabel.setText("Статус: Завершено");
-            }
-
         } catch (Exception e) {
-            System.err.println("Ошибка при обновлении дашборда: " + e.getMessage());
+            System.err.println("Error updating dashboard: " + e.getMessage());
         }
     }
 
@@ -354,6 +433,9 @@ public class CrowdfundingView extends BorderPane implements FundsChangeListener 
         if (updateTimeline != null) {
             updateTimeline.stop();
         }
-        controller.getModel().removeFundsChangeListener(this);
+
+        if (controller != null && controller.getModel() != null) {
+            controller.getModel().removeFundsChangeListener(this);
+        }
     }
 }

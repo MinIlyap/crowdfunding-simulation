@@ -4,8 +4,8 @@ import java.util.Random;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class InvestmentPool {
-    private static final double MIN_REPLENISH = 10_000.0;
-    private static final double MAX_REPLENISH_RANGE = 90_000.0;
+    private static final double MIN_REPLENISH = 1_000.0;
+    private static final double MAX_REPLENISH_RANGE = 10_000.0;
 
     private double funds;
     private double interestIndex;
@@ -63,8 +63,10 @@ public class InvestmentPool {
         this.lock.lock();
         try {
             Random rand = new Random();
-            double replenish = rand.nextDouble() * InvestmentPool.MAX_REPLENISH_RANGE + InvestmentPool.MIN_REPLENISH;
-            this.funds += replenish;
+            if (rand.nextDouble() < 0.45) {
+                double replenish = rand.nextDouble() * MAX_REPLENISH_RANGE + MIN_REPLENISH;
+                this.funds += replenish;
+            }
         } finally {
             this.lock.unlock();
         }
@@ -90,6 +92,10 @@ public class InvestmentPool {
         }
     }
 
+    public void setFunds(double funds) {
+        this.funds = funds;
+    }
+
     public double getInterestIndex() {
         this.lock.lock();
         try {
@@ -97,5 +103,9 @@ public class InvestmentPool {
         } finally {
             this.lock.unlock();
         }
+    }
+
+    public void setInterestIndex(double interestIndex) {
+        this.interestIndex = interestIndex;
     }
 }

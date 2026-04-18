@@ -9,7 +9,6 @@ import java.util.logging.Logger;
 
 public class EventsTask implements Runnable {
     private static final Resourcer RESOURCER = ProjectResourcer.getInstance();
-
     private static final double INTEREST_DELTA_RANGE = 0.2;
     private static final long DAY_DELAY_MS = 9000;
 

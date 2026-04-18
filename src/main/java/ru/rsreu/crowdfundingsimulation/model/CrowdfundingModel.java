@@ -3,6 +3,8 @@ package ru.rsreu.crowdfundingsimulation.model;
 import com.prutzkow.projectlogger.ProjectLogger;
 import com.prutzkow.resourcer.ProjectResourcer;
 import com.prutzkow.resourcer.Resourcer;
+import ru.rsreu.crowdfundingsimulation.data.CampaignData;
+import ru.rsreu.crowdfundingsimulation.data.SimulationData;
 import ru.rsreu.crowdfundingsimulation.listener.FundsChangeListener;
 
 import java.util.ArrayList;
@@ -29,6 +31,42 @@ public class CrowdfundingModel {
     public CrowdfundingModel(double initialFunds, double initialInterest, int simulationDays) {
         this.pool = new InvestmentPool(initialFunds, initialInterest);
         this.simulationDays = simulationDays;
+    }
+
+    public SimulationData getSimulationData() {
+        SimulationData data = new SimulationData();
+        data.setPoolFunds(pool.getFunds());
+        data.setPoolInterest(pool.getInterestIndex());
+        data.setCurrentDay(currentDay);
+        data.setSimulationStatus(simulationStatus);
+
+        List<CampaignData> campaignDataList = new ArrayList<>();
+        synchronized (this.campaigns) {
+            for (Campaign campaign : campaigns) {
+                campaignDataList.add(campaign.toData());
+            }
+        }
+        data.setCampaigns(campaignDataList);
+
+        return data;
+    }
+
+    public void loadSimulationData(SimulationData data) {
+        stopSimulation();
+
+        synchronized (this.campaigns) {
+            this.campaigns.clear();
+
+            for (CampaignData campaignData : data.getCampaigns()) {
+                this.campaigns.add(new Campaign(campaignData));
+            }
+        }
+
+        this.pool.setFunds(data.getPoolFunds());
+        this.pool.setInterestIndex(data.getPoolInterest());
+
+        this.currentDay = data.getCurrentDay();
+        this.simulationStatus = data.getSimulationStatus();
     }
 
     public synchronized void addCampaign(String name, double target, double marketingBudget) {
@@ -86,6 +124,8 @@ public class CrowdfundingModel {
     }
 
     public void startSimulation() {
+        this.logger.info(CrowdfundingModel.RESOURCER.getString("simulation.started"));
+
         if (this.running) {
             return;
         }

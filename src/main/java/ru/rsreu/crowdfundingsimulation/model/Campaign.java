@@ -1,5 +1,7 @@
 package ru.rsreu.crowdfundingsimulation.model;
 
+import ru.rsreu.crowdfundingsimulation.data.CampaignData;
+
 public class Campaign {
     private final String name;
     private double target;
@@ -11,6 +13,17 @@ public class Campaign {
         this.target = target;
         this.marketingBudget = marketingBudget;
         this.funds = 0;
+    }
+
+    public Campaign(CampaignData data) {
+        this.name = data.getName();
+        this.target = data.getTarget();
+        this.marketingBudget = data.getMarketingBudget();
+        this.funds = data.getFunds();
+    }
+
+    public CampaignData toData() {
+        return new CampaignData(name, getTarget(), getFunds(), getMarketingBudget());
     }
 
     public void addFunds(double amount) {

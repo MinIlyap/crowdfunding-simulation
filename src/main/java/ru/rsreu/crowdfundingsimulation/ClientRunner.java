@@ -10,7 +10,7 @@ import ru.rsreu.crowdfundingsimulation.view.CrowdfundingView;
 public class ClientRunner extends Application {
     @Override
     public void start(Stage primaryStage) {
-        CrowdfundingModel model = new CrowdfundingModel(100000, 0.5, 15);
+        CrowdfundingModel model = new CrowdfundingModel(100_000, 0.5, 15);
         CrowdfundingController controller = new CrowdfundingController(model);
 
         CrowdfundingView view = new CrowdfundingView(controller);
@@ -20,9 +20,9 @@ public class ClientRunner extends Application {
         primaryStage.setScene(scene);
         primaryStage.show();
 
-        controller.createCampaign("TechStart", 50000, 10000);
-        controller.createCampaign("EcoProject", 80000, 15000);
-        controller.createCampaign("FoodInnovation", 30000, 8000);
+        controller.createCampaign("TechStart", 50_000, 10_000);
+        controller.createCampaign("EcoProject", 80_000, 15_000);
+        controller.createCampaign("FoodInnovation", 30_000, 8_000);
 
         primaryStage.setOnCloseRequest(e -> view.stopUpdates());
     }

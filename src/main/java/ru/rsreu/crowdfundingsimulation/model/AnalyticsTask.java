@@ -56,12 +56,12 @@ public class AnalyticsTask implements Runnable {
                     allDone = false;
 
                     double progress = (camp.getFunds() / camp.getTarget()) * 100;
-                    this.logger.info(String.format("Кампания %s: %.1f%% от цели",
+                    this.logger.info(String.format("Campaign %s: %.1f%% of target",
                             camp.getName(), progress));
                 }
             }
 
-            this.logger.info(String.format("Статус кампаний: %d/%d успешных",
+            this.logger.info(String.format("Campaign status: %d/%d successful",
                     successfulCount, totalCount));
 
             if (allDone) {
@@ -78,7 +78,7 @@ public class AnalyticsTask implements Runnable {
                 }
                 for (Campaign camp : this.campaigns) {
                     if (!camp.isSuccessful()) {
-                        this.logger.info(String.format("Кампания %s не достигла цели (%.2f/%.2f)",
+                        this.logger.info(String.format("Campaign %s did not reach its goal (%.2f/%.2f)",
                                 camp.getName(), camp.getFunds(), camp.getTarget()));
                     }
                 }

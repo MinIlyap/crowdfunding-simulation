@@ -88,7 +88,7 @@ public class CampaignCard extends VBox{
     private ContextMenu createContextMenu() {
         ContextMenu menu = new ContextMenu();
 
-        MenuItem editItem = new MenuItem("Редактировать компанию");
+        MenuItem editItem = new MenuItem("Edit company");
         editItem.setOnAction(e -> showEditDialog());
 
         menu.getItems().add(editItem);
@@ -97,23 +97,23 @@ public class CampaignCard extends VBox{
 
     private void showEditDialog() {
         Dialog<ButtonType> dialog = new Dialog<>();
-        dialog.setTitle("Редактировать компанию");
-        dialog.setHeaderText("Изменение данных компании: " + campaign.getName());
+        dialog.setTitle("Edit company");
+        dialog.setHeaderText("Changing company data: " + campaign.getName());
 
         TextField targetField = new TextField(String.valueOf(campaign.getTarget()));
-        targetField.setPromptText("Целевая сумма");
+        targetField.setPromptText("Target amount");
 
         TextField budgetField = new TextField(String.valueOf(campaign.getMarketingBudget()));
-        budgetField.setPromptText("Маркетинговый бюджет");
+        budgetField.setPromptText("Marketing budget");
 
         GridPane grid = new GridPane();
         grid.setHgap(10);
         grid.setVgap(10);
         grid.setPadding(new Insets(20, 150, 10, 10));
 
-        grid.add(new Label("Целевая сумма:"), 0, 0);
+        grid.add(new Label("Target amount:"), 0, 0);
         grid.add(targetField, 1, 0);
-        grid.add(new Label("Маркетинговый бюджет:"), 0, 1);
+        grid.add(new Label("Marketing budget:"), 0, 1);
         grid.add(budgetField, 1, 1);
 
         dialog.getDialogPane().setContent(grid);
@@ -132,10 +132,10 @@ public class CampaignCard extends VBox{
                         }
                         return ButtonType.OK;
                     } else {
-                        showAlert("Ошибка", "Значения должны быть положительными");
+                        showAlert("Error", "Values must be positive");
                     }
                 } catch (NumberFormatException e) {
-                    showAlert("Ошибка", "Пожалуйста, введите корректные числовые значения");
+                    showAlert("Error", "Please enter valid numerical values.");
                 }
             }
             return null;
@@ -155,9 +155,9 @@ public class CampaignCard extends VBox{
     public void updateData() {
         double currentFunds = campaign.getFunds();
 
-        fundsLabel.setText(String.format("₽%.2f", currentFunds));
-        targetLabel.setText(String.format("Цель: ₽%.2f", campaign.getTarget()));
-        budgetLabel.setText(String.format("Бюджет: ₽%.2f", campaign.getMarketingBudget()));
+        fundsLabel.setText(String.format("%.2f₽", currentFunds));
+        targetLabel.setText(String.format("Target: %.2f₽", campaign.getTarget()));
+        budgetLabel.setText(String.format("Budget: %.2f₽", campaign.getMarketingBudget()));
 
         double progress = campaign.getTarget() > 0 ? currentFunds / campaign.getTarget() : 0;
         progressBar.setProgress(progress);
@@ -180,7 +180,7 @@ public class CampaignCard extends VBox{
     }
 
     public void highlightPositive(double amount) {
-        positiveChangeLabel.setText(String.format("+₽%.2f", amount));
+        positiveChangeLabel.setText(String.format("+%.2f₽", amount));
         positiveChangeLabel.setVisible(true);
 
         PauseTransition pause = new PauseTransition(Duration.seconds(1.5));
@@ -191,7 +191,7 @@ public class CampaignCard extends VBox{
     }
 
     public void highlightNegative(double amount) {
-        negativeChangeLabel.setText(String.format("-₽%.2f", amount));
+        negativeChangeLabel.setText(String.format("-%.2f₽", amount));
         negativeChangeLabel.setVisible(true);
 
         PauseTransition pause = new PauseTransition(Duration.seconds(1.5));

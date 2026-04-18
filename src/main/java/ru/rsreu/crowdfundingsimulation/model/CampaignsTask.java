@@ -11,7 +11,7 @@ import java.util.logging.Logger;
 public class CampaignsTask implements Runnable {
     private static final Resourcer RESOURCER = ProjectResourcer.getInstance();
 
-    private static final double RETURN_PROBABILITY = 0.05;
+    private static final double RETURN_PROBABILITY = 0.10;
     private static final long STEP_DELAY_MS = 3000;
 
     private final List<Campaign> campaigns;
@@ -68,8 +68,8 @@ public class CampaignsTask implements Runnable {
 
     private void handleRandomReturn(Random rand, Campaign camp) {
         if (rand.nextDouble() < CampaignsTask.RETURN_PROBABILITY) {
-            double minReturnAmount = camp.getFunds() * 0.01;
-            double maxReturnAmountRange = camp.getFunds() * 0.10;
+            double minReturnAmount = camp.getFunds() * 0.10;
+            double maxReturnAmountRange = camp.getFunds() * 0.30;
 
             double returnAmount = rand.nextDouble() * maxReturnAmountRange + minReturnAmount;
 
