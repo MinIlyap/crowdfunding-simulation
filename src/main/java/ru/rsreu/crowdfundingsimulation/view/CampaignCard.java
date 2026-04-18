@@ -1,5 +1,7 @@
 package ru.rsreu.crowdfundingsimulation.view;
 
+import com.prutzkow.resourcer.ProjectResourcer;
+import com.prutzkow.resourcer.Resourcer;
 import javafx.animation.PauseTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -11,6 +13,8 @@ import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 
 public class CampaignCard extends VBox {
+    private static final Resourcer RESOURCER = ProjectResourcer.getInstance();
+
     private final String name;
     private double funds = 0.0;
     private double target;
@@ -123,7 +127,7 @@ public class CampaignCard extends VBox {
     private ContextMenu createContextMenu() {
         ContextMenu menu = new ContextMenu();
 
-        MenuItem editItem = new MenuItem("Edit company");
+        MenuItem editItem = new MenuItem(CampaignCard.RESOURCER.getString("campaign.card.edit"));
         editItem.setOnAction(e -> showEditDialog());
 
         menu.getItems().add(editItem);
@@ -132,23 +136,23 @@ public class CampaignCard extends VBox {
 
     private void showEditDialog() {
         Dialog<ButtonType> dialog = new Dialog<>();
-        dialog.setTitle("Edit company");
-        dialog.setHeaderText("Changing company data: " + this.name);
+        dialog.setTitle(CampaignCard.RESOURCER.getString("campaign.card.edit"));
+        dialog.setHeaderText(CampaignCard.RESOURCER.getString("campaign.card.edit.data") + this.name);
 
         TextField targetField = new TextField(String.valueOf(this.target));
-        targetField.setPromptText("Target amount");
+        targetField.setPromptText(CampaignCard.RESOURCER.getString("campaign.card.edit.target.amount"));
 
         TextField budgetField = new TextField(String.valueOf(this.marketingBudget));
-        budgetField.setPromptText("Marketing budget");
+        budgetField.setPromptText(CampaignCard.RESOURCER.getString("campaign.card.edit.marketing.budget"));
 
         GridPane grid = new GridPane();
         grid.setHgap(10);
         grid.setVgap(10);
         grid.setPadding(new Insets(20, 150, 10, 10));
 
-        grid.add(new Label("Target amount:"), 0, 0);
+        grid.add(new Label(CampaignCard.RESOURCER.getString("campaign.card.edit.target.amount")), 0, 0);
         grid.add(targetField, 1, 0);
-        grid.add(new Label("Marketing budget:"), 0, 1);
+        grid.add(new Label(CampaignCard.RESOURCER.getString("campaign.card.edit.marketing.budget")), 0, 1);
         grid.add(budgetField, 1, 1);
 
         dialog.getDialogPane().setContent(grid);
@@ -167,10 +171,12 @@ public class CampaignCard extends VBox {
                         }
                         return ButtonType.OK;
                     } else {
-                        showAlert("Error", "Values must be positive");
+                        showAlert(CampaignCard.RESOURCER.getString("campaign.card.edit.error"),
+                                CampaignCard.RESOURCER.getString("campaign.card.edit.error.positive.value"));
                     }
                 } catch (NumberFormatException e) {
-                    showAlert("Error", "Please enter valid numerical values.");
+                    showAlert(CampaignCard.RESOURCER.getString("campaign.card.edit.error"),
+                            CampaignCard.RESOURCER.getString("campaign.card.edit.error.num.value"));
                 }
             }
             return null;
@@ -188,9 +194,12 @@ public class CampaignCard extends VBox {
     }
 
     public void updateData() {
-        this.fundsLabel.setText(String.format("%.2f₽", this.funds));
-        this.targetLabel.setText(String.format("Target: %.2f₽", this.target));
-        this.budgetLabel.setText(String.format("Budget: %.2f₽", this.marketingBudget));
+        this.fundsLabel.setText(String.format(CampaignCard.RESOURCER.getString("campaign.card.update.funds") + "₽",
+                this.funds));
+        this.targetLabel.setText(String.format(CampaignCard.RESOURCER.getString("campaign.card.update.target") + "₽",
+                this.target));
+        this.budgetLabel.setText(String.format(CampaignCard.RESOURCER.getString("campaign.card.update.budget") + "₽",
+                this.marketingBudget));
 
         double progress = this.target > 0 ? this.funds / this.target : 0;
         this.progressBar.setProgress(progress);
@@ -211,7 +220,8 @@ public class CampaignCard extends VBox {
     }
 
     public void highlightPositive(double amount) {
-        this.positiveChangeLabel.setText(String.format("+%.2f₽", amount));
+        this.positiveChangeLabel.setText(String.format(CampaignCard.RESOURCER.getString("campaign.card.update.plus.funds") + "₽",
+                amount));
         this.positiveChangeLabel.setVisible(true);
 
         PauseTransition pause = new PauseTransition(Duration.seconds(1.5));
@@ -222,7 +232,8 @@ public class CampaignCard extends VBox {
     }
 
     public void highlightNegative(double amount) {
-        this.negativeChangeLabel.setText(String.format("-%.2f₽", amount));
+        this.negativeChangeLabel.setText(String.format(CampaignCard.RESOURCER.getString("campaign.card.update.minus.funds") + "₽",
+                amount));
         this.negativeChangeLabel.setVisible(true);
 
         PauseTransition pause = new PauseTransition(Duration.seconds(1.5));

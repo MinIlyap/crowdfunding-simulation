@@ -1,5 +1,6 @@
 package ru.rsreu.crowdfundingsimulation.model;
 
+import ru.rsreu.crowdfundingsimulation.data.SimulationConstants;
 import ru.rsreu.crowdfundingsimulation.listener.PoolChangeListener;
 
 import java.util.ArrayList;
@@ -8,9 +9,6 @@ import java.util.Random;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class InvestmentPool {
-    private static final double MIN_REPLENISH = 30_000.0;
-    private static final double MAX_REPLENISH_RANGE = 90_000.0;
-
     private double funds;
     private double interestIndex;
     private final ReentrantLock lock = new ReentrantLock();
@@ -73,7 +71,7 @@ public class InvestmentPool {
     }
 
     private double getAllocation(double share) {
-        double maxAllocationPerStep = this.funds * 0.20;
+        double maxAllocationPerStep = this.funds * SimulationConstants.MAX_ALLOCATION_PER_STEP_PERCENT;
 
         double allocation = this.funds * share * this.interestIndex;
         if (allocation > maxAllocationPerStep) {
@@ -100,9 +98,9 @@ public class InvestmentPool {
         this.lock.lock();
         try {
             Random rand = new Random();
-            if (rand.nextDouble() < 0.45) {
+            if (rand.nextDouble() < SimulationConstants.PROBABILITY_REPLENISHMENT) {
                 double replenish = rand.nextDouble() *
-                        InvestmentPool.MAX_REPLENISH_RANGE + InvestmentPool.MIN_REPLENISH;
+                        SimulationConstants.MAX_REPLENISH_RANGE + SimulationConstants.MIN_REPLENISH;
                 this.funds += replenish;
             }
             newFunds = this.funds;
@@ -117,8 +115,12 @@ public class InvestmentPool {
         this.lock.lock();
         try {
             this.interestIndex += delta;
-            if (this.interestIndex > 1) this.interestIndex = 1;
-            if (this.interestIndex < 0) this.interestIndex = 0;
+            if (this.interestIndex > SimulationConstants.INTEREST_INDEX_MAX_VALUE) {
+                this.interestIndex = SimulationConstants.INTEREST_INDEX_MAX_VALUE;
+            }
+            if (this.interestIndex < SimulationConstants.INTEREST_INDEX_MIN_VALUE) {
+                this.interestIndex = SimulationConstants.INTEREST_INDEX_MIN_VALUE;
+            }
             newInterest = this.interestIndex;
         } finally {
             this.lock.unlock();

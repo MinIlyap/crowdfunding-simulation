@@ -27,16 +27,16 @@ public class CrowdfundingController {
 
     public void createCampaign(String name, double target, double marketingBudget) {
         this.model.addCampaign(name, target, marketingBudget);
-        this.logger.info(String.format(CrowdfundingController.RESOURCER.getString("campaign.created"),
-                name, marketingBudget));
+        this.logger.log(Level.INFO, CrowdfundingController.RESOURCER.getString("campaign.created"),
+                new Object[] {name, marketingBudget});
     }
 
     public void updateCampaign(String name, double newTarget, double newBudget) {
         this.model.updateCampaignMarketing(name, newBudget);
         this.model.updateCampaignTarget(name, newTarget);
 
-        this.logger.info(String.format("Company %s updated: target=%.2f, budget=%.2f",
-                name, newTarget, newBudget));
+        this.logger.log(Level.INFO, CrowdfundingController.RESOURCER.getString("campaign.update"),
+                new Object[] {name, newTarget, newBudget});
     }
 
     public void saveSimulation(File file) {
@@ -46,8 +46,9 @@ public class CrowdfundingController {
                 oos.writeObject(data);
             }
         } catch (IOException e) {
-            this.logger.log(Level.WARNING, "Error saving simulation", e);
-            throw new RuntimeException("Failed to save simulation: " + e.getMessage());
+            this.logger.log(Level.WARNING, CrowdfundingController.RESOURCER.getString("saving.error"), e);
+            throw new RuntimeException(CrowdfundingController.RESOURCER.getString("saving.failed")
+                    + e.getMessage());
         }
     }
 
@@ -59,8 +60,9 @@ public class CrowdfundingController {
             }
             this.model.loadSimulationData(data);
         } catch (IOException | ClassNotFoundException e) {
-            this.logger.log(Level.WARNING, "Error loading simulation", e);
-            throw new RuntimeException("Failed to load simulation: " + e.getMessage());
+            this.logger.log(Level.WARNING, CrowdfundingController.RESOURCER.getString("loading.error") , e);
+            throw new RuntimeException(CrowdfundingController.RESOURCER.getString("loading.failed")
+                    + e.getMessage());
         }
     }
 

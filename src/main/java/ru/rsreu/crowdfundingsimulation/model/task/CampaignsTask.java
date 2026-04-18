@@ -3,19 +3,18 @@ package ru.rsreu.crowdfundingsimulation.model.task;
 import com.prutzkow.projectlogger.ProjectLogger;
 import com.prutzkow.resourcer.ProjectResourcer;
 import com.prutzkow.resourcer.Resourcer;
+import ru.rsreu.crowdfundingsimulation.data.SimulationConstants;
 import ru.rsreu.crowdfundingsimulation.model.Campaign;
 import ru.rsreu.crowdfundingsimulation.model.CrowdfundingModel;
 import ru.rsreu.crowdfundingsimulation.model.InvestmentPool;
 
 import java.util.List;
 import java.util.Random;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public class CampaignsTask implements Runnable {
     private static final Resourcer RESOURCER = ProjectResourcer.getInstance();
-
-    private static final double RETURN_PROBABILITY = 0.10;
-    private static final long STEP_DELAY_MS = 3000;
 
     private final List<Campaign> campaigns;
     private final InvestmentPool pool;
@@ -57,37 +56,21 @@ public class CampaignsTask implements Runnable {
             for (Campaign camp : this.campaigns) {
                 if (!camp.isSuccessful()) {
                     double allocation = this.pool.allocateToCampaign(camp.getMarketingBudget(), totalMarketing);
-                    this.logger.info(String.format(CampaignsTask.RESOURCER.getString("campaign.allocation"),
-                            camp.getName(), allocation));
+                    this.logger.log(Level.INFO, CampaignsTask.RESOURCER.getString("campaign.allocation"),
+                            new Object[] {camp.getName(), allocation});
                     camp.addFunds(allocation);
 
                     this.model.notifyFundsAdded(camp.getName(), allocation);
                 }
 
-                handleRandomReturn(rand, camp);
+                camp.handleRandomReturn(rand, pool, model);
             }
-        }
-    }
-
-    private void handleRandomReturn(Random rand, Campaign camp) {
-        if (rand.nextDouble() < CampaignsTask.RETURN_PROBABILITY) {
-            double minReturnAmount = camp.getFunds() * 0.10;
-            double maxReturnAmountRange = camp.getFunds() * 0.30;
-
-            double returnAmount = rand.nextDouble() * maxReturnAmountRange + minReturnAmount;
-
-            double returned = camp.returnFunds(returnAmount);
-            this.pool.returnFunds(returned);
-            logger.info(String.format(CampaignsTask.RESOURCER.getString("campaign.return"),
-                    camp.getName(), returned));
-
-            model.notifyFundsReturned(camp.getName(), returned);
         }
     }
 
     private void pauseStep() {
         try {
-            Thread.sleep(CampaignsTask.STEP_DELAY_MS);
+            Thread.sleep(SimulationConstants.STEP_DELAY_MS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             this.running = false;

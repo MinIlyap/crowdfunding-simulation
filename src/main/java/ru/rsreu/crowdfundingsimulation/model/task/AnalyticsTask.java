@@ -3,18 +3,18 @@ package ru.rsreu.crowdfundingsimulation.model.task;
 import com.prutzkow.projectlogger.ProjectLogger;
 import com.prutzkow.resourcer.ProjectResourcer;
 import com.prutzkow.resourcer.Resourcer;
+import ru.rsreu.crowdfundingsimulation.data.SimulationConstants;
 import ru.rsreu.crowdfundingsimulation.model.Campaign;
 import ru.rsreu.crowdfundingsimulation.model.CrowdfundingModel;
 import ru.rsreu.crowdfundingsimulation.model.InvestmentPool;
 import ru.rsreu.crowdfundingsimulation.model.SimulationStatus;
 
 import java.util.List;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public class AnalyticsTask implements Runnable {
     private static final Resourcer RESOURCER = ProjectResourcer.getInstance();
-
-    private static final long ANALYTICS_DELAY_MS = 4500;
 
     private final List<Campaign> campaigns;
     private final InvestmentPool pool;
@@ -60,13 +60,13 @@ public class AnalyticsTask implements Runnable {
                     allDone = false;
 
                     double progress = (camp.getFunds() / camp.getTarget()) * 100;
-                    this.logger.info(String.format("Campaign %s: %.1f%% of target",
-                            camp.getName(), progress));
+                    this.logger.log(Level.INFO, AnalyticsTask.RESOURCER.getString("campaign.percent.target"),
+                            new Object[]{camp.getName(), progress});
                 }
             }
 
-            this.logger.info(String.format("Campaign status: %d/%d successful",
-                    successfulCount, totalCount));
+            this.logger.log(Level.INFO, AnalyticsTask.RESOURCER.getString("campaign.status"),
+                    new Object[]{successfulCount, totalCount});
 
             if (allDone) {
                 this.logger.info(AnalyticsTask.RESOURCER.getString("simulation.stopped.by.complete.scope"));
@@ -82,8 +82,8 @@ public class AnalyticsTask implements Runnable {
                 }
                 for (Campaign camp : this.campaigns) {
                     if (!camp.isSuccessful()) {
-                        this.logger.info(String.format("Campaign %s did not reach its goal (%.2f/%.2f)",
-                                camp.getName(), camp.getFunds(), camp.getTarget()));
+                        this.logger.log(Level.INFO, AnalyticsTask.RESOURCER.getString("campaign.not.reach.goal"),
+                                new Object[]{camp.getName(), camp.getFunds(), camp.getTarget()});
                     }
                 }
                 return true;
@@ -93,13 +93,13 @@ public class AnalyticsTask implements Runnable {
     }
 
     private void logSimulationState() {
-        this.logger.info(String.format(AnalyticsTask.RESOURCER.getString("simulation.state"),
-                this.pool.getFunds(), this.pool.getInterestIndex()));
+        this.logger.log(Level.INFO, AnalyticsTask.RESOURCER.getString("simulation.state"),
+                new Object[]{this.pool.getFunds(), this.pool.getInterestIndex()});
     }
 
     private void pauseAnalytics() {
         try {
-            Thread.sleep(AnalyticsTask.ANALYTICS_DELAY_MS);
+            Thread.sleep(SimulationConstants.ANALYTICS_DELAY_MS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             this.running = false;

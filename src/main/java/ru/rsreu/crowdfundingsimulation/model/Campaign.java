@@ -1,12 +1,24 @@
 package ru.rsreu.crowdfundingsimulation.model;
 
+import com.prutzkow.projectlogger.ProjectLogger;
+import com.prutzkow.resourcer.ProjectResourcer;
+import com.prutzkow.resourcer.Resourcer;
 import ru.rsreu.crowdfundingsimulation.data.CampaignData;
+import ru.rsreu.crowdfundingsimulation.data.SimulationConstants;
+
+import java.util.Random;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class Campaign {
+    private static final Resourcer RESOURCER = ProjectResourcer.getInstance();
+
     private final String name;
     private double target;
     private double funds;
     private double marketingBudget;
+
+    private final Logger logger = ProjectLogger.logger;
 
     public Campaign(String name, double target, double marketingBudget) {
         this.name = name;
@@ -37,6 +49,20 @@ public class Campaign {
 
         this.funds -= amount;
         return amount;
+    }
+
+    public void handleRandomReturn(Random rand, InvestmentPool pool, CrowdfundingModel model) {
+        if (rand.nextDouble() < SimulationConstants.RETURN_PROBABILITY) {
+            double minReturnAmount = funds * SimulationConstants.MIN_RETURN_PERCENT;
+            double maxReturnAmountRange = funds * SimulationConstants.MAX_RETURN_PERCENT_RANGE;
+            double returnAmount = rand.nextDouble() * maxReturnAmountRange + minReturnAmount;
+
+            double returned = returnFunds(returnAmount);
+            pool.returnFunds(returned);
+            logger.log(Level.INFO, Campaign.RESOURCER.getString("campaign.return"),
+                    new Object[]{name, returned});
+            model.notifyFundsReturned(name, returned);
+        }
     }
 
     public boolean isSuccessful() {
